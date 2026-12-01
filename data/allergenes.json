@@ -1,0 +1,76 @@
+{
+  "gluten": [
+    "gluten", "blé", "froment", "blé dur", "épeautre", "kamut", "seigle", "orge", "avoine", "triticale",
+    "farine", "farine de blé", "semoule", "semoule de blé", "boulgour", "frik", "freekeh", "son de blé", "germe de blé",
+    "malt", "extrait de malt", "levure de bière",
+    "pain", "pain de mie", "baguette", "brioche", "biscotte", "chapelure", "croûton", "panure",
+    "pâte", "pâtes", "spaghetti", "macaroni", "tagliatelle", "lasagne", "nouille", "vermicelle", "cheveux d'ange", "ravioli", "gnocchi",
+    "pâte feuilletée", "pâte brisée", "pâte sablée", "pâte à pizza", "pâte brick", "feuille de brick", "warka", "ouarka", "dioul",
+    "couscous", "seffa", "berkoukes", "mhamsa", "plomb",
+    "msemen", "msemmen", "rghaif", "harcha", "baghrir", "batbout", "khobz", "krachel", "meloui", "rziza", "chebakia", "griwech",
+    "biscuit", "gâteau", "crêpe", "galette", "tortilla", "pita", "seitan", "sauce soja", "bière", "fécule de blé", "amidon de blé"
+  ],
+  "crustaces": [
+    "crustacé", "crevette", "gambas", "langoustine", "langouste", "homard", "crabe", "tourteau", "araignée de mer", "écrevisse",
+    "étrille", "crevette bouquet", "cigale de mer", "pâte de crevette", "fumet de crustacé", "bisque", "surimi"
+  ],
+  "oeufs": [
+    "oeuf", "œuf", "jaune d'oeuf", "jaune d'œuf", "blanc d'oeuf", "blanc d'œuf", "oeuf entier", "œuf entier", "oeuf de caille", "œuf de caille",
+    "ovoproduit", "albumine", "lysozyme", "mayonnaise", "aïoli", "sauce béarnaise", "sauce hollandaise", "meringue",
+    "crème pâtissière", "pâte à choux", "brioche", "omelette", "pâtes aux oeufs", "pâtes aux œufs", "nouille aux oeufs", "nouille aux œufs", "pastilla", "bastilla"
+  ],
+  "poissons": [
+    "poisson", "thon", "saumon", "sardine", "anchois", "maquereau", "cabillaud", "morue", "merlu", "colin", "lieu", "dorade", "daurade",
+    "loup de mer", "sole", "truite", "rouget", "merlan", "espadon", "pageot", "raie", "lotte", "hareng", "tilapia", "pangasius",
+    "alose", "chabbel", "sauce poisson", "nuoc-mâm", "nuoc mam", "fumet de poisson", "oeufs de poisson", "œufs de poisson", "tarama",
+    "bonite", "sauce worcestershire", "kefta de poisson", "surimi"
+  ],
+  "arachide": [
+    "arachide", "cacahuète", "cacahouète", "beurre de cacahuète", "beurre de cacahouète", "huile d'arachide", "pâte d'arachide",
+    "sauce cacahuète", "sauce satay", "satay", "mafé"
+  ],
+  "soja": [
+    "soja", "soya", "graine de soja", "fève de soja", "edamame", "tofu", "tempeh", "miso", "sauce soja", "tamari", "shoyu",
+    "lait de soja", "boisson au soja", "yaourt au soja", "crème de soja", "lécithine de soja", "protéine de soja", "huile de soja",
+    "pousse de soja", "natto", "okara"
+  ],
+  "lait": [
+    "lait", "lait entier", "lait demi-écrémé", "lait écrémé", "lait en poudre", "lait concentré", "lait fermenté", "lactose", "lactosérum", "petit-lait", "caséine", "caséinate",
+    "beurre", "beurre clarifié", "ghee", "smen", "crème", "crème fraîche", "crème liquide", "crème fleurette", "chantilly", "crème glacée",
+    "fromage", "fromage blanc", "fromage frais", "fromage râpé", "mozzarella", "parmesan", "emmental", "gruyère", "comté", "cheddar", "feta", "chèvre",
+    "ricotta", "mascarpone", "camembert", "roquefort", "vache qui rit", "kiri", "edam", "gouda", "jben",
+    "yaourt", "yogourt", "lben", "raïb", "rayeb", "kéfir", "babeurre", "skyr",
+    "sauce béchamel", "béchamel", "crème pâtissière", "brioche"
+  ],
+  "fruits_a_coque": [
+    "fruit à coque", "amande", "poudre d'amande", "amande effilée", "pâte d'amande", "lait d'amande", "huile d'amande", "amlou", "massepain", "frangipane",
+    "noisette", "poudre de noisette", "pâte à tartiner aux noisettes", "praliné", "nougat",
+    "noix", "cerneau de noix", "huile de noix", "noix de cajou", "cajou", "noix de pécan", "pécan", "noix du brésil", "noix de macadamia", "macadamia",
+    "pistache", "noix de queensland",
+    "sellou", "sfouf", "zemmita", "kaab el ghzal", "corne de gazelle", "ghriba", "fekkas", "feqqas", "briouate aux amandes", "pastilla", "bastilla"
+  ],
+  "celeri": [
+    "céleri", "céleri-rave", "céleri branche", "feuille de céleri", "graine de céleri", "sel de céleri", "céleri en poudre", "harira", "bouillon de légumes", "mirepoix"
+  ],
+  "moutarde": [
+    "moutarde", "moutarde de dijon", "moutarde à l'ancienne", "graine de moutarde", "moutarde en poudre", "farine de moutarde", "huile de moutarde",
+    "feuille de moutarde", "vinaigrette", "mayonnaise", "sauce rémoulade", "sauce gribiche"
+  ],
+  "sesame": [
+    "sésame", "graine de sésame", "sésame grillé", "huile de sésame", "tahini", "tahiné", "tahina", "crème de sésame", "pâte de sésame",
+    "halva", "halwa", "houmous", "hoummous", "gomasio", "zaatar", "za'atar", "sellou", "sfouf", "zemmita", "chebakia", "griwech"
+  ],
+  "sulfites": [
+    "sulfite", "anhydride sulfureux", "dioxyde de soufre", "métabisulfite", "bisulfite",
+    "vin", "vin blanc", "vin rouge", "vin rosé", "porto", "madère", "marsala", "xérès", "champagne", "cidre", "bière",
+    "vinaigre de vin", "vinaigre balsamique", "vinaigre de xérès", "verjus",
+    "abricot sec", "raisin sec", "figue sèche", "pruneau", "fruit sec", "fruits secs", "fruit confit", "cornichon", "moutarde", "crevette"
+  ],
+  "lupin": [
+    "lupin", "farine de lupin", "graine de lupin", "protéine de lupin", "termos", "tirmis"
+  ],
+  "mollusques": [
+    "mollusque", "moule", "huître", "palourde", "coque", "praire", "couteau", "bulot", "bigorneau", "coquille saint-jacques", "saint-jacques", "pétoncle",
+    "calamar", "calmar", "encornet", "seiche", "poulpe", "pieuvre", "escargot", "ormeau", "sauce d'huître", "fruits de mer", "fruit de mer"
+  ]
+}

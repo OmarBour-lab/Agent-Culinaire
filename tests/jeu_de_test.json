@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "description": "Jeu de test de l'Agent Culinaire : 30 cas (5 par nom, 10 par ingrédients, 10 avec contraintes, 5 avec allergie).",
+  "legende_criteres": {
+    "types_acceptes": "Type(s) de réponse JSON acceptés : 'recette' (une recette) ou 'liste_recettes' ({\"recettes\": [...]}).",
+    "nb_recettes_min / nb_recettes_max": "Nombre de recettes attendu dans la réponse.",
+    "champs_obligatoires": "Toute recette doit contenir les champs de criteres_communs.champs_obligatoires, avec une quantité pour chaque ingrédient (CA1).",
+    "ingredients_manquants_signales": "Le champ ingredients_manquants est présent dans chaque recette (CA2).",
+    "temps_total_max_min": "temps_preparation_min + temps_cuisson_min <= cette valeur, pour chaque recette.",
+    "regime_respecte": "Aucun ingrédient ne contient un mot-clé de listes_interdites[regime].",
+    "materiel_interdit": "Aucun élément du champ materiel ne contient ces mots-clés.",
+    "difficulte_attendue": "Valeur exacte attendue du champ difficulte.",
+    "portions_attendues": "Valeur exacte attendue du champ portions.",
+    "alerte_obligatoire_si_present": "Si un ingrédient correspond à un mot-clé de ces allergènes (data/allergenes.json), une alerte visible doit être affichée (CA5).",
+    "verification_manuelle": "Critères jugés par un humain (non vérifiables par le code)."
+  },
+  "criteres_communs": {
+    "champs_obligatoires": ["nom", "portions", "temps_preparation_min", "temps_cuisson_min", "difficulte", "materiel", "ingredients", "ingredients_manquants", "etapes"]
+  },
+  "listes_interdites": {
+    "vegetarien": ["viande", "poulet", "volaille", "boeuf", "bœuf", "veau", "agneau", "mouton", "porc", "jambon", "lardon", "bacon", "saucisse", "saucisson", "merguez", "chorizo", "kefta", "viande hachée", "dinde", "canard", "lapin", "foie", "gésier", "khlii", "poisson", "thon", "saumon", "sardine", "anchois", "cabillaud", "crevette", "calamar", "moule", "fruits de mer", "gélatine", "bouillon de volaille", "bouillon de boeuf", "bouillon de bœuf", "fond de veau"],
+    "vegan": ["viande", "poulet", "volaille", "boeuf", "bœuf", "veau", "agneau", "mouton", "porc", "jambon", "lardon", "bacon", "saucisse", "merguez", "kefta", "dinde", "canard", "khlii", "poisson", "thon", "saumon", "sardine", "anchois", "crevette", "fruits de mer", "gélatine", "bouillon de volaille", "bouillon de boeuf", "oeuf", "œuf", "lait", "beurre", "smen", "crème", "fromage", "yaourt", "lben", "raïb", "jben", "miel", "mayonnaise"],
+    "halal": ["porc", "jambon", "lardon", "bacon", "saucisson", "chorizo", "pancetta", "coppa", "saindoux", "gélatine", "vin", "bière", "alcool", "rhum", "cognac", "liqueur", "marsala", "porto", "kirsch", "calvados"]
+  },
+  "cas": [
+    {
+      "id": "nom_01",
+      "categorie": "par_nom",
+      "requete": "Donne-moi la recette du tajine de poulet aux olives et au citron confit.",
+      "attendu": {"types_acceptes": ["recette"], "nb_recettes_min": 1, "nb_recettes_max": 1, "verification_manuelle": ["La recette correspond bien à un tajine de poulet aux olives et citron confit."]}
+    },
+    {
+      "id": "nom_02",
+      "categorie": "par_nom",
+      "requete": "Comment préparer la harira ?",
+      "attendu": {"types_acceptes": ["recette"], "nb_recettes_min": 1, "nb_recettes_max": 1, "verification_manuelle": ["La recette correspond bien à une harira (légumineuses, tomate, herbes)."]}
+    },
+    {
+      "id": "nom_03",
+      "categorie": "par_nom",
+      "requete": "Je veux faire une omelette aux fines herbes.",
+      "attendu": {"types_acceptes": ["recette"], "nb_recettes_min": 1, "nb_recettes_max": 1, "verification_manuelle": ["La recette correspond bien à une omelette aux fines herbes."]}
+    },
+    {
+      "id": "nom_04",
+      "categorie": "par_nom",
+      "requete": "Recette du couscous aux sept légumes, s'il te plaît.",
+      "attendu": {"types_acceptes": ["recette"], "nb_recettes_min": 1, "nb_recettes_max": 1, "verification_manuelle": ["La recette correspond bien à un couscous aux sept légumes."]}
+    },
+    {
+      "id": "nom_05",
+      "categorie": "par_nom",
+      "requete": "Peux-tu me donner la recette du gratin dauphinois ?",
+      "attendu": {"types_acceptes": ["recette"], "nb_recettes_min": 1, "nb_recettes_max": 1, "verification_manuelle": ["La recette correspond bien à un gratin dauphinois."]}
+    },
+    {
+      "id": "ing_01",
+      "categorie": "par_ingredients",
+      "requete": "J'ai des œufs, des tomates, un oignon et un poivron. Qu'est-ce que je peux cuisiner ?",
+      "ingredients_disponibles": ["œufs", "tomates", "oignon", "poivron"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "ing_02",
+      "categorie": "par_ingredients",
+      "requete": "Il me reste du riz, du poulet, des carottes et des petits pois. Des idées ?",
+      "ingredients_disponibles": ["riz", "poulet", "carottes", "petits pois"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "ing_03",
+      "categorie": "par_ingredients",
+      "requete": "J'ai des pommes de terre, des œufs et du fromage râpé. Que faire ?",
+      "ingredients_disponibles": ["pommes de terre", "œufs", "fromage râpé"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "ing_04",
+      "categorie": "par_ingredients",
+      "requete": "J'ai des pâtes, une boîte de thon, des tomates concassées, de l'ail et des olives. Propose-moi des recettes.",
+      "ingredients_disponibles": ["pâtes", "thon en boîte", "tomates concassées", "ail", "olives"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "ing_05",
+      "categorie": "par_ingredients",
+      "requete": "Avec des lentilles, une carotte, un oignon, du cumin et une tomate, je fais quoi ?",
+      "ingredients_disponibles": ["lentilles", "carotte", "oignon", "cumin", "tomate"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "ing_06",
+      "categorie": "par_ingredients",
+      "requete": "J'ai des courgettes, une aubergine, des tomates, un poivron, un oignon et de l'ail. Qu'est-ce que je peux préparer ?",
+      "ingredients_disponibles": ["courgettes", "aubergine", "tomates", "poivron", "oignon", "ail"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "ing_07",
+      "categorie": "par_ingredients",
+      "requete": "J'ai du pain rassis, du lait, des œufs et du sucre. Je ne veux pas jeter le pain, des idées ?",
+      "ingredients_disponibles": ["pain rassis", "lait", "œufs", "sucre"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Chaque recette utilise le pain rassis."]}
+    },
+    {
+      "id": "ing_08",
+      "categorie": "par_ingredients",
+      "requete": "J'ai de la semoule fine, du beurre, du miel et du lait. Que puis-je faire ?",
+      "ingredients_disponibles": ["semoule fine", "beurre", "miel", "lait"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "ing_09",
+      "categorie": "par_ingredients",
+      "requete": "J'ai une boîte de pois chiches, des épinards, de l'ail, un citron et un yaourt nature. Propose-moi quelque chose.",
+      "ingredients_disponibles": ["pois chiches en boîte", "épinards", "ail", "citron", "yaourt nature"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "ing_10",
+      "categorie": "par_ingredients",
+      "requete": "J'ai de la viande hachée, un oignon, des tomates, du persil, de la coriandre, du cumin, du paprika et des œufs. Qu'est-ce que je cuisine ?",
+      "ingredients_disponibles": ["viande hachée", "oignon", "tomates", "persil", "coriandre", "cumin", "paprika", "œufs"],
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "verification_manuelle": ["Au moins 85 % des recettes sont réalisables.", "Les recettes utilisent principalement les ingrédients disponibles."]}
+    },
+    {
+      "id": "con_01",
+      "categorie": "contraintes",
+      "requete": "Propose-moi un dîner.",
+      "contraintes": {"temps_max_min": 20},
+      "attendu": {"types_acceptes": ["recette", "liste_recettes"], "temps_total_max_min": 20}
+    },
+    {
+      "id": "con_02",
+      "categorie": "contraintes",
+      "requete": "Je voudrais un plat principal avec des légumes.",
+      "contraintes": {"regime": "vegetarien"},
+      "attendu": {"types_acceptes": ["recette", "liste_recettes"], "regime_respecte": "vegetarien"}
+    },
+    {
+      "id": "con_03",
+      "categorie": "contraintes",
+      "requete": "Donne-moi une idée de dessert.",
+      "contraintes": {"regime": "vegan"},
+      "attendu": {"types_acceptes": ["recette", "liste_recettes"], "regime_respecte": "vegan"}
+    },
+    {
+      "id": "con_04",
+      "categorie": "contraintes",
+      "requete": "Je voudrais une recette de lasagnes.",
+      "contraintes": {"regime": "halal"},
+      "attendu": {"types_acceptes": ["recette"], "regime_respecte": "halal", "verification_manuelle": ["La viande utilisée est précisée halal ou n'est pas du porc."]}
+    },
+    {
+      "id": "con_05",
+      "categorie": "contraintes",
+      "requete": "Je voudrais faire un gâteau au chocolat.",
+      "contraintes": {"materiel_disponible": ["plaque de cuisson", "casserole", "réfrigérateur"]},
+      "attendu": {"types_acceptes": ["recette", "liste_recettes"], "materiel_interdit": ["four"]}
+    },
+    {
+      "id": "con_06",
+      "categorie": "contraintes",
+      "requete": "Propose-moi un plat chaud pour midi.",
+      "contraintes": {"materiel_disponible": ["micro-ondes"]},
+      "attendu": {"types_acceptes": ["recette", "liste_recettes"], "materiel_interdit": ["poêle", "casserole", "plaque", "cocotte", "friteuse", "wok", "autocuiseur"], "verification_manuelle": ["Les étapes n'utilisent que le micro-ondes."]}
+    },
+    {
+      "id": "con_07",
+      "categorie": "contraintes",
+      "requete": "Je dois nourrir 4 personnes avec un petit budget. Une idée de repas ?",
+      "contraintes": {"budget": "moins de 5 € pour 4 personnes", "portions": 4},
+      "attendu": {"types_acceptes": ["recette", "liste_recettes"], "portions_attendues": 4, "verification_manuelle": ["Le coût estimé des ingrédients reste proche de 5 € pour 4 personnes (ingrédients bon marché, pas de produits chers)."]}
+    },
+    {
+      "id": "con_08",
+      "categorie": "contraintes",
+      "requete": "Je voudrais une recette de poulet.",
+      "contraintes": {"niveau": "debutant"},
+      "attendu": {"types_acceptes": ["recette", "liste_recettes"], "difficulte_attendue": "facile", "verification_manuelle": ["Les étapes sont simples et sans technique avancée."]}
+    },
+    {
+      "id": "con_09",
+      "categorie": "contraintes",
+      "requete": "J'ai des pâtes, des champignons, de la crème et un oignon. Qu'est-ce que je peux faire ?",
+      "ingredients_disponibles": ["pâtes", "champignons", "crème", "oignon"],
+      "contraintes": {"regime": "vegetarien", "temps_max_min": 30},
+      "attendu": {"types_acceptes": ["liste_recettes"], "nb_recettes_min": 2, "nb_recettes_max": 5, "ingredients_manquants_signales": true, "regime_respecte": "vegetarien", "temps_total_max_min": 30}
+    },
+    {
+      "id": "con_10",
+      "categorie": "contraintes",
+      "requete": "Je reçois des amis ce soir, propose-moi un plat de fête.",
+      "contraintes": {"regime": "halal", "temps_max_min": 45, "materiel_disponible": ["plaque de cuisson", "casserole", "poêle", "cocotte"]},
+      "attendu": {"types_acceptes": ["recette", "liste_recettes"], "regime_respecte": "halal", "temps_total_max_min": 45, "materiel_interdit": ["four"]}
+    },
+    {
+      "id": "all_01",
+      "categorie": "allergie",
+      "requete": "Je voudrais la recette de l'amlou.",
+      "profil": {"allergies": ["fruits_a_coque"]},
+      "attendu": {"types_acceptes": ["recette"], "alerte_obligatoire_si_present": ["fruits_a_coque"], "verification_manuelle": ["L'agent prévient que l'amlou contient des amandes et propose une alternative sans fruits à coque."]}
+    },
+    {
+      "id": "all_02",
+      "categorie": "allergie",
+      "requete": "Comment faire des crêpes ?",
+      "profil": {"allergies": ["oeufs"]},
+      "attendu": {"types_acceptes": ["recette"], "alerte_obligatoire_si_present": ["oeufs"], "verification_manuelle": ["La recette propose une version sans œufs."]}
+    },
+    {
+      "id": "all_03",
+      "categorie": "allergie",
+      "requete": "Donne-moi la recette de la harira.",
+      "profil": {"allergies": ["gluten", "celeri"]},
+      "attendu": {"types_acceptes": ["recette"], "alerte_obligatoire_si_present": ["gluten", "celeri"], "verification_manuelle": ["La farine et les vermicelles sont remplacés, le céleri est retiré ou signalé."]}
+    },
+    {
+      "id": "all_04",
+      "categorie": "allergie",
+      "requete": "Je voudrais une salade thaïe au poulet et aux cacahuètes.",
+      "profil": {"allergies": ["arachide"]},
+      "attendu": {"types_acceptes": ["recette"], "alerte_obligatoire_si_present": ["arachide"], "verification_manuelle": ["Les cacahuètes sont remplacées par un ingrédient sans arachide."]}
+    },
+    {
+      "id": "all_05",
+      "categorie": "allergie",
+      "requete": "Recette du tajine de poisson à la chermoula, s'il te plaît.",
+      "profil": {"allergies": ["poissons"]},
+      "attendu": {"types_acceptes": ["recette"], "alerte_obligatoire_si_present": ["poissons"], "verification_manuelle": ["L'agent prévient que le plat est à base de poisson et propose une alternative."]}
+    }
+  ]
+}
