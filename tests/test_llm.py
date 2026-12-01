@@ -37,17 +37,24 @@ def test_gemini_repond_groq_non_appele(appels):
     assert noms == ["gemini"]
 
 
+def test_bascule_vers_gemini_secours(appels):
+    resultats, noms = appels
+    resultats.update(gemini=erreur_api(), gemini_secours="réponse secours", groq="réponse groq")
+    assert llm.repondre(MESSAGES) == "réponse secours"
+    assert noms == ["gemini", "gemini_secours"]
+
+
 @pytest.mark.parametrize("erreur", [erreur_api(), llm.LLMIndisponible("clé manquante")])
 def test_bascule_vers_groq(appels, erreur):
     resultats, noms = appels
-    resultats.update(gemini=erreur, groq="réponse groq")
+    resultats.update(gemini=erreur, gemini_secours=erreur, groq="réponse groq")
     assert llm.repondre(MESSAGES) == "réponse groq"
-    assert noms == ["gemini", "groq"]
+    assert noms == ["gemini", "gemini_secours", "groq"]
 
 
-def test_les_deux_echouent(appels):
+def test_tous_echouent(appels):
     resultats, _ = appels
-    resultats.update(gemini=erreur_api(), groq=erreur_api())
+    resultats.update(gemini=erreur_api(), gemini_secours=erreur_api(), groq=erreur_api())
     with pytest.raises(llm.LLMIndisponible):
         llm.repondre(MESSAGES)
 

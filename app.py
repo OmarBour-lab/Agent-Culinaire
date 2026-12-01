@@ -2,18 +2,61 @@
 
 import streamlit as st
 
-from src.llm import LLMIndisponible, repondre
+from src.llm import LLMIndisponible
 from src.prompts import SYSTEM_PROMPT
+from src.recettes import ReponseInvalide, generer, parser
+from src.schemas import ListeRecettes, Recette, TexteLibre
+
+
+def afficher_recette(recette: Recette) -> None:
+    st.subheader(recette.nom)
+    st.caption(
+        f"🍽️ {recette.portions} portions · ⏱️ préparation {recette.temps_preparation_min} min"
+        f" · 🔥 cuisson {recette.temps_cuisson_min} min · niveau {recette.difficulte}"
+    )
+    if recette.materiel:
+        st.markdown("**Matériel :** " + ", ".join(recette.materiel))
+    st.markdown("**Ingrédients**")
+    st.markdown(
+        "\n".join(
+            # « 4 œufs » plutôt que « 4 pièce œufs »
+            f"- {i.quantite:g} {i.nom}" if i.unite == "pièce" else f"- {i.quantite:g} {i.unite} {i.nom}"
+            for i in recette.ingredients
+        )
+    )
+    if recette.ingredients_manquants:
+        st.warning("Ingrédients à prévoir : " + ", ".join(recette.ingredients_manquants))
+    st.markdown("**Étapes**")
+    st.markdown("\n".join(f"{n}. {etape}" for n, etape in enumerate(recette.etapes, 1)))
+    if recette.conseils:
+        st.info(recette.conseils)
+
+
+def afficher(reponse) -> None:
+    if isinstance(reponse, Recette):
+        afficher_recette(reponse)
+    elif isinstance(reponse, ListeRecettes):
+        for n, recette in enumerate(reponse.recettes):
+            if n:
+                st.divider()
+            afficher_recette(recette)
+    elif isinstance(reponse, TexteLibre):
+        st.markdown(reponse.texte)
+
 
 st.set_page_config(page_title="Agent Culinaire", page_icon="🍲")
 st.title("🍲 Agent Culinaire")
 
+# L'historique contient le JSON validé des réponses : il est renvoyé tel quel au modèle.
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+        if message["role"] == "assistant":
+            afficher(parser(message["content"]))
+        else:
+            st.markdown(message["content"])
 
 if question := st.chat_input("Un plat, des ingrédients, une question de cuisine…"):
     st.session_state.messages.append({"role": "user", "content": question})
@@ -23,7 +66,7 @@ if question := st.chat_input("Un plat, des ingrédients, une question de cuisine
     with st.chat_message("assistant"):
         try:
             with st.spinner("Je réfléchis à votre recette…"):
-                reponse = repondre(
+                reponse = generer(
                     [{"role": "system", "content": SYSTEM_PROMPT}] + st.session_state.messages
                 )
         except LLMIndisponible:
@@ -31,6 +74,13 @@ if question := st.chat_input("Un plat, des ingrédients, une question de cuisine
                 "Le service de recettes est momentanément indisponible. "
                 "Réessayez dans quelques instants."
             )
+        except ReponseInvalide:
+            st.error(
+                "Je n'ai pas réussi à mettre en forme la réponse. "
+                "Pouvez-vous reformuler votre demande ?"
+            )
         else:
-            st.markdown(reponse)
-            st.session_state.messages.append({"role": "assistant", "content": reponse})
+            afficher(reponse)
+            st.session_state.messages.append(
+                {"role": "assistant", "content": reponse.model_dump_json()}
+            )

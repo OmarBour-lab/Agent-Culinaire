@@ -1,4 +1,4 @@
-"""Client LLM indépendant du fournisseur : Gemini d'abord, Groq en secours."""
+"""Client LLM indépendant du fournisseur : Gemini, un second modèle Gemini, puis Groq en secours."""
 
 import logging
 import os
@@ -21,6 +21,15 @@ FOURNISSEURS = [
         "modele": "GEMINI_MODEL",
         # Désactive la réflexion de Gemini Flash : ~6 s au lieu de 11 à 18 s.
         "options": {"reasoning_effort": "none"},
+    },
+    {
+        # Autre modèle Gemini : quota gratuit séparé (le quota est compté par modèle).
+        "nom": "gemini_secours",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "cle": "GEMINI_API_KEY",
+        "modele": "GEMINI_MODEL_SECOURS",
+        # Pas de reasoning_effort : gemini-3.5-flash-lite le refuse (erreur 400).
+        "options": {},
     },
     {
         "nom": "groq",
@@ -48,6 +57,7 @@ def _appeler(fournisseur: dict, messages: list[dict]) -> str:
         model=modele,
         messages=messages,
         temperature=float(os.getenv("LLM_TEMPERATURE", "0.3")),
+        response_format={"type": "json_object"},
         **fournisseur["options"],
     )
     texte = reponse.choices[0].message.content

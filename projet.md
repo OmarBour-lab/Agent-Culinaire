@@ -160,10 +160,10 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 ## 6. Étapes du MVP (dans l'ordre)
 
 ### Étape 1 : Fondations
-- [ ] Structure du projet, `requirements.txt`, `.env.example`, `.gitignore`, README minimal
-- [ ] `progression.md` créé selon le modèle de la section 11
-- [ ] `data/allergenes.json` complet (14 allergènes, mots-clés en français, en incluant les ingrédients marocains courants)
-- [ ] `tests/jeu_de_test.json` : environ 30 cas
+- [x] Structure du projet, `requirements.txt`, `.env.example`, `.gitignore`, README minimal
+- [x] `progression.md` créé selon le modèle de la section 11
+- [x] `data/allergenes.json` complet (14 allergènes, mots-clés en français, en incluant les ingrédients marocains courants)
+- [x] `tests/jeu_de_test.json` : environ 30 cas
   - 5 recettes par nom (ex. « tajine de poulet », « harira », « omelette »)
   - 10 listes de 3 à 8 ingrédients
   - 10 cas avec contraintes (temps, régime végétarien ou halal, matériel limité, budget)
@@ -180,11 +180,11 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 **Validé quand** : on peut demander une recette, puis « remplace le beurre », et la recette en cours est modifiée (EF1, EF2).
 
 ### Étape 3 : Recettes structurées
-- [ ] `schemas.py` : modèles pydantic `Ingredient`, `Recette`, `ListeRecettes`
-- [ ] Sortie JSON forcée (`response_format` ou consigne stricte), avec parsing, validation et **une seule nouvelle tentative** si le JSON est invalide
-- [ ] Recette par nom (EF3) et 2 à 5 recettes à partir d'ingrédients, avec les ingrédients manquants signalés (EF4)
-- [ ] Affichage propre : titre, portions, temps, liste des ingrédients, étapes numérotées
-- [ ] Le texte libre reste possible pour les questions qui ne sont pas des recettes (« comment conserver la coriandre ? »)
+- [x] `schemas.py` : modèles pydantic `Ingredient`, `Recette`, `ListeRecettes`
+- [x] Sortie JSON forcée (`response_format` ou consigne stricte), avec parsing, validation et **une seule nouvelle tentative** si le JSON est invalide
+- [x] Recette par nom (EF3) et 2 à 5 recettes à partir d'ingrédients, avec les ingrédients manquants signalés (EF4)
+- [x] Affichage propre : titre, portions, temps, liste des ingrédients, étapes numérotées
+- [x] Le texte libre reste possible pour les questions qui ne sont pas des recettes (« comment conserver la coriandre ? »)
 
 **Validé quand** : les cas « recette par nom » et « à partir d'ingrédients » du jeu de test donnent un JSON valide.
 
