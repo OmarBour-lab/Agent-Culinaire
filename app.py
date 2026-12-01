@@ -8,6 +8,11 @@ from src.recettes import ReponseInvalide, generer, parser
 from src.schemas import ListeRecettes, Recette, TexteLibre
 
 
+def quantite_fr(quantite: float) -> str:
+    """« 0,5 » plutôt que « 0.5 »."""
+    return f"{quantite:g}".replace(".", ",")
+
+
 def afficher_recette(recette: Recette) -> None:
     st.subheader(recette.nom)
     st.caption(
@@ -20,7 +25,9 @@ def afficher_recette(recette: Recette) -> None:
     st.markdown(
         "\n".join(
             # « 4 œufs » plutôt que « 4 pièce œufs »
-            f"- {i.quantite:g} {i.nom}" if i.unite == "pièce" else f"- {i.quantite:g} {i.unite} {i.nom}"
+            f"- {quantite_fr(i.quantite)} {i.nom}"
+            if i.unite == "pièce"
+            else f"- {quantite_fr(i.quantite)} {i.unite} {i.nom}"
             for i in recette.ingredients
         )
     )

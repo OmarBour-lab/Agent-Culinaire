@@ -43,6 +43,7 @@ _Dernière mise à jour : 2026-12-01 (Étape 3)_
 | 2026-12-01 | Prompt `v2` (format JSON). Toujours rien dans `prompts/` | Même raison que pour v1 : pas de score avant `evaluer.py` | |
 | 2026-12-01 | Unité « pièce » masquée à l'affichage (« 4 œufs ») | « 4 pièce œufs » était peu lisible | Changer l'unité dans le prompt |
 | 2026-12-01 | Second fournisseur Gemini `gemini_secours` = `gemini-3.5-flash-lite` (variable `GEMINI_MODEL_SECOURS`, même clé), placé entre `gemini-2.5-flash` et Groq, sans `reasoning_effort` | Le quota gratuit est compté par modèle (20 requêtes par jour pour 2.5-flash). C'est le seul modèle testé qui donne un JSON valide sur une recette (1,4 s) et sur deux listes (1,9 et 3,5 s) | `gemini-3-flash-preview` et `gemini-3.1-flash-lite` (recette valide, mais délai dépassé ou 503 sur les listes) ; `flash-lite-latest` (JSON invalide) ; 3.5/3.6/3.7/3.8-flash, `flash-latest`, Gemma 4 (503) ; `2.5-flash-lite` (404) ; plusieurs projets ou clés (le quota est par projet, et ce serait un contournement des limites) |
+| 2026-12-01 | Quantités affichées avec une virgule décimale (« 0,5 bouquet »), via `quantite_fr()` dans `app.py` | Le test dans le navigateur affichait « 0.5 », peu naturel en français | Formatage par `locale` (dépend de la machine) |
 | 2026-12-01 | `gemini-2.5-flash` reste le modèle principal | Choix de l'utilisateur dans `.env`, non remis en cause | Passer `3.5-flash-lite` en principal (plus rapide, qualité à évaluer) |
 
 ## Écarts par rapport à projet.md
@@ -61,7 +62,12 @@ _Dernière mise à jour : 2026-12-01 (Étape 3)_
 - 15 cas du critère (nom_01 à 05, ing_01 à 10), sur les vraies API, avec un script temporaire non versionné :
   - **15/15 valides et conformes** (bon format, 2 ou 3 recettes par liste, ingrédients manquants renseignés), sans aucune nouvelle tentative nécessaire.
   - `gemini-2.5-flash` (10 cas) : 3 à 10 s, souvent plus de 5 s pour les listes. Groq (4 cas) : 4,6 à 5 s. `gemini-3.5-flash-lite` (ing_08, après un refus de 2.5-flash pour quota) : 3,4 s.
-- Application testée avec `streamlit.testing.AppTest` (vrai `app.py` et vraies API, ici Groq), le navigateur intégré étant indisponible : la recette s'affiche à partir du JSON. « Remplace le beurre » remplace 150 g de beurre par 120 ml d'huile, redonne la recette complète et signale le changement. La question sur la coriandre reçoit une réponse en texte libre, et le message « service momentanément indisponible » s'affiche quand les deux fournisseurs échouent. Pas encore vérifié à l'œil dans un vrai navigateur (liste des 5 tests manuels transmise à l'utilisateur).
+- Application testée avec `streamlit.testing.AppTest` (vrai `app.py` et vraies API, ici Groq), le navigateur intégré étant indisponible : la recette s'affiche à partir du JSON. « Remplace le beurre » remplace 150 g de beurre par 120 ml d'huile, redonne la recette complète et signale le changement. La question sur la coriandre reçoit une réponse en texte libre, et le message « service momentanément indisponible » s'affiche quand les deux fournisseurs échouent. 
+- Navigateur intégré (2026-12-01, `GEMINI_MODEL_SECOURS` fourni au serveur de test, `gemini-2.5-flash` refusé pour quota, réponses de `gemini-3.5-flash-lite`) : 5/5 tests réussis.
+  - Harira : titre, portions, temps, niveau, matériel, quantités, étapes numérotées 1 à 10, conseils.
+  - « œufs, tomates, oignon, poivron » : 2 recettes séparées, avec l'encadré « Ingrédients à prévoir ».
+  - Gâteau au chocolat puis « remplace le beurre » : 150 g de beurre deviennent 100 ml d'huile, étapes adaptées, changement expliqué.
+  - Coriandre : réponse en texte libre (Markdown). Coupe du monde : refus poli avec une proposition d'aide en cuisine.
 - Dernier rapport evaluer.py : pas encore disponible.
 
 ## Problèmes connus / dette
@@ -69,11 +75,13 @@ _Dernière mise à jour : 2026-12-01 (Étape 3)_
 - Certains mots-clés sont volontairement larges (vin, vinaigre, fruits secs → sulfites ; vinaigrette, mayonnaise → moutarde) : mieux vaut un faux positif qu'un oubli.
 - **Quota Gemini : 20 requêtes par jour** pour `gemini-2.5-flash` en offre gratuite (message 429 `GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Il a été épuisé pendant les tests de l'Étape 3. C'est insuffisant pour `evaluer.py` (30 cas et plus) et pour un usage réel. Contourné par un second modèle Gemini (quota séparé, montant non vérifié : à consulter dans AI Studio, page « Rate limits »).
 - **Quota Groq `qwen/qwen3.8-27b` : 1 000 tokens générés par minute** (OTPM), en plus des 8 000 tokens par minute et des 1 000 requêtes par jour. Groq refuse d'avance toute requête dont il estime la sortie au-dessus de 1 000 tokens (ing_08 : 1 387 demandés). Une liste de 3 recettes peut donc échouer chez Groq, quel que soit le temps d'attente. La bascule ne couvre pas bien les listes.
+- Le modèle signale parfois l'huile comme « à prévoir », alors que le prompt la considère comme disponible.
+- Le ton passe du « vous » au « tu » d'une réponse à l'autre (le prompt ne fixe pas le tutoiement).
 - Une question qui échoue reste dans l'historique : deux messages utilisateur peuvent se suivre (comportement de l'Étape 2, sans effet constaté).
 - Gemini renvoie souvent l'erreur 503 (surcharge). Groq est donc souvent sollicité, avec un quota de 8 000 tokens par minute : une `RateLimitError` a été observée après plusieurs recettes enchaînées. Une conversation longue (historique entier renvoyé) atteindra ce quota plus vite.
 - Gemini en texte libre : environ 6 s par recette, au-dessus de l'objectif de 5 s (à mesurer à l'Étape 6).
 - `load_dotenv()` cherche `.env` à partir du dossier du script appelant. C'est sans effet pour `src/llm.py`, mais il faut y penser pour les scripts placés hors du projet.
 
 ## Prochaine action
-- L'utilisateur ajoute `GEMINI_MODEL_SECOURS=gemini-3.5-flash-lite` dans `.env`, fait les 5 tests manuels dans le navigateur, puis le commit de l'Étape 3 est fait.
+- L'utilisateur ajoute `GEMINI_MODEL_SECOURS=gemini-3.5-flash-lite` dans `.env`. L'Étape 3 est commitée et testée dans le navigateur.
 - Ensuite, commencer l'Étape 4 : barre latérale des contraintes (temps, niveau, matériel, régime, budget) et leur injection dans le prompt (EF5), en partant des 10 cas `con_` du jeu de test.
