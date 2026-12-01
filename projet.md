@@ -172,10 +172,10 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 **Validé quand** : le projet s'installe avec `pip install -r requirements.txt` et le jeu de test existe.
 
 ### Étape 2 : Chatbot minimal
-- [ ] `llm.py` : client `openai` vers Gemini, **bascule automatique vers Groq** en cas d'erreur, de quota ou de délai dépassé
-- [ ] `prompts.py` : system prompt (assistant culinaire, français, ton simple, toujours quantités, étapes, temps et portions, refus poli des sujets hors cuisine)
-- [ ] `app.py` : interface de chat Streamlit, historique de conversation conservé dans `st.session_state` et renvoyé au modèle
-- [ ] Message d'erreur clair si les deux fournisseurs échouent
+- [x] `llm.py` : client `openai` vers Gemini, **bascule automatique vers Groq** en cas d'erreur, de quota ou de délai dépassé
+- [x] `prompts.py` : system prompt (assistant culinaire, français, ton simple, toujours quantités, étapes, temps et portions, refus poli des sujets hors cuisine)
+- [x] `app.py` : interface de chat Streamlit, historique de conversation conservé dans `st.session_state` et renvoyé au modèle
+- [x] Message d'erreur clair si les deux fournisseurs échouent
 
 **Validé quand** : on peut demander une recette, puis « remplace le beurre », et la recette en cours est modifiée (EF1, EF2).
 

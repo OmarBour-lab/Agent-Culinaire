@@ -16,7 +16,7 @@ Renseigner ensuite les clés API dans `.env`.
 
 Pour activer l'environnement : `.venv\Scripts\Activate.ps1`. Si PowerShell bloque le script, lancer d'abord `Set-ExecutionPolicy -Scope Process Bypass`.
 
-## Lancement (disponible à partir de l'Étape 2)
+## Lancement
 
 ```powershell
 .venv\Scripts\python -m streamlit run app.py
