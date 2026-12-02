@@ -1,0 +1,6 @@
+{
+  "_description": "Pour chaque allergène, expressions qui annulent la détection pour l'ingrédient qui les contient (fausses alertes connues). Liste courte et prudente : mieux vaut une fausse alerte qu'un oubli.",
+  "lait": ["lait de coco", "crème de coco", "lait d'amande", "lait de soja", "lait d'avoine", "lait de riz", "lait de noisette", "lait de cajou", "boisson végétale", "crème de soja", "crème d'avoine", "crème de riz", "yaourt au soja", "yaourt de soja", "beurre de cacahuète", "beurre de cacahouète", "beurre de karité", "beurre d'amande", "beurre de cajou"],
+  "fruits_a_coque": ["noix de coco", "noix de muscade", "noix de veau", "noix de saint-jacques"],
+  "gluten": ["sans gluten", "farine de riz", "farine de maïs", "farine de sarrasin", "farine de pois chiche", "farine de châtaigne", "farine de coco", "farine d'amande", "farine de lupin", "semoule de maïs", "semoule de riz", "tortilla de maïs", "pâte d'arachide", "pâte de sésame", "pâte de datte", "pâte d'amande", "pâte de curry", "pâte de crevette", "pâte de piment"]
+}

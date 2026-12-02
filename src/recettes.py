@@ -2,8 +2,9 @@
 
 from pydantic import TypeAdapter, ValidationError
 
+from src.allergenes import detecter, libelle
 from src.llm import repondre
-from src.schemas import Reponse
+from src.schemas import Recette, Reponse
 
 _validateur = TypeAdapter(Reponse)
 
@@ -17,7 +18,37 @@ def parser(texte: str) -> Reponse:
     return _validateur.validate_json(texte)
 
 
-def generer(messages: list[dict]) -> Reponse:
+def allergenes_trouves(reponse: Reponse, allergies: list[str]) -> dict[str, list[str]]:
+    """Allergènes déclarés trouvés dans toutes les recettes de la réponse, avec les ingrédients en cause."""
+    recettes = [reponse] if isinstance(reponse, Recette) else getattr(reponse, "recettes", [])
+    trouves = {}
+    for recette in recettes:
+        for allergie, ingredients in detecter(recette, allergies).items():
+            trouves.setdefault(allergie, []).extend(ingredients)
+    return trouves
+
+
+def generer(messages: list[dict], allergies: list[str] = ()) -> Reponse:
+    """Réponse validée. Si le code y trouve un allergène déclaré, une seule demande de correction
+    est envoyée au LLM. L'appelant vérifie de nouveau et affiche l'alerte s'il en reste."""
+    reponse = _generer_valide(messages)
+    trouves = allergenes_trouves(reponse, allergies)
+    if not trouves:
+        return reponse
+    detail = "; ".join(f"{libelle(a)} ({', '.join(i)})" for a, i in trouves.items())
+    correction = [
+        {"role": "assistant", "content": reponse.model_dump_json()},
+        {
+            "role": "user",
+            "content": f"Ta réponse contient des allergènes que je dois éviter : {detail}. "
+            "Remplace ces ingrédients par des alternatives sans ces allergènes, renvoie la réponse "
+            "complète au même format JSON et explique les remplacements dans \"conseils\".",
+        },
+    ]
+    return _generer_valide(messages + correction)
+
+
+def _generer_valide(messages: list[dict]) -> Reponse:
     """Interroge le LLM et renvoie une réponse validée (une seule nouvelle tentative)."""
     texte = repondre(messages)
     try:

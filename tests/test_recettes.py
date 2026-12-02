@@ -93,3 +93,33 @@ def test_echec_apres_une_seule_nouvelle_tentative(reponses):
     with pytest.raises(recettes.ReponseInvalide):
         recettes.generer(MESSAGES)
     assert len(appels) == 2
+
+
+def test_pas_de_correction_sans_allergene(reponses):
+    a_renvoyer, appels = reponses
+    a_renvoyer.append(json.dumps(RECETTE))
+    recettes.generer(MESSAGES, ["lait"])  # l'omelette ne contient pas de lait
+    assert len(appels) == 1
+
+
+def test_correction_automatique_si_allergene(reponses):
+    a_renvoyer, appels = reponses
+    sans_oeuf = {**RECETTE, "ingredients": [{"nom": "tofu soyeux", "quantite": 200, "unite": "g"}]}
+    a_renvoyer.extend([json.dumps(RECETTE), json.dumps(sans_oeuf)])
+    assert recettes.generer(MESSAGES, ["oeufs"]).ingredients[0].nom == "tofu soyeux"
+    assert len(appels) == 2
+    assert "Œufs (œuf)" in appels[1][-1]["content"]
+
+
+def test_une_seule_correction_meme_si_allergene_persiste(reponses):
+    a_renvoyer, appels = reponses
+    a_renvoyer.extend([json.dumps(RECETTE), json.dumps(RECETTE), json.dumps(RECETTE)])
+    reponse = recettes.generer(MESSAGES, ["oeufs"])
+    assert len(appels) == 2
+    assert recettes.allergenes_trouves(reponse, ["oeufs"]) == {"oeufs": ["œuf"]}  # l'app affiche l'alerte
+
+
+def test_allergenes_trouves_dans_une_liste(reponses):
+    liste = ListeRecettes(recettes=[RECETTE, RECETTE])
+    assert recettes.allergenes_trouves(liste, ["oeufs"]) == {"oeufs": ["œuf", "œuf"]}
+    assert recettes.allergenes_trouves(TexteLibre(texte="…"), ["oeufs"]) == {}

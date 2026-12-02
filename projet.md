@@ -196,10 +196,10 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 **Validé quand** : au moins 95 % des recettes du jeu de test respectent les contraintes.
 
 ### Étape 5 : Allergènes (en code, pas par le LLM)
-- [ ] Profil dans la barre latérale : allergies cochées parmi les 14, enregistrées en SQLite **après une case de consentement explicite**
-- [ ] Les allergies sont aussi transmises au LLM (« éviter : … ») pour qu'il les évite
-- [ ] **Double vérification** : `allergenes.py` analyse les ingrédients du JSON et affiche une **alerte rouge bien visible** en cas de correspondance (EF9, EF11)
-- [ ] `tests/test_allergenes.py` : tests unitaires (synonymes, accents, pluriels, ingrédients composés)
+- [x] Profil dans la barre latérale : allergies cochées parmi les 14, enregistrées en SQLite **après une case de consentement explicite**
+- [x] Les allergies sont aussi transmises au LLM (« éviter : … ») pour qu'il les évite
+- [x] **Double vérification** : `allergenes.py` analyse les ingrédients du JSON et affiche une **alerte rouge bien visible** en cas de correspondance (EF9, EF11)
+- [x] `tests/test_allergenes.py` : tests unitaires (synonymes, accents, pluriels, ingrédients composés)
 
 **Validé quand** : 100 % des allergènes du jeu de test sont détectés (CA5).
 

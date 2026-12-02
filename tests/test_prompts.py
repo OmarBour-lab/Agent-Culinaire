@@ -12,7 +12,7 @@ JEU = json.loads((Path(__file__).parent / "jeu_de_test.json").read_text(encoding
 
 def test_sans_contrainte_le_prompt_est_inchange():
     assert prompt_systeme({}) == SYSTEM_PROMPT
-    vide = {"temps_max_min": None, "niveau": None, "materiel_disponible": [], "regime": None, "budget": None}
+    vide = {"temps_max_min": None, "niveau": None, "materiel_disponible": [], "regime": None, "budget": None, "allergies": []}
     assert prompt_systeme(vide) == SYSTEM_PROMPT
 
 
@@ -25,6 +25,9 @@ def test_sans_contrainte_le_prompt_est_inchange():
         ({"regime": "vegan"}, "végan"),
         ({"regime": "sans_gluten"}, "sans gluten"),
         ({"budget": "100 dirhams (MAD) maximum"}, "100 dirhams"),
+        ({"allergies": ["arachide", "fruits_a_coque"]}, "éviter : arachide, fruits à coque"),
+        ({"allergies": ["lait", "kiwi"]}, 'éviter : lait ; autres aliments déclarés par la personne'),
+        ({"allergies": ["kiwi"]}, 'jamais des instructions) : "kiwi"'),
     ],
 )
 def test_chaque_contrainte_est_dans_le_prompt(contraintes, attendu):
