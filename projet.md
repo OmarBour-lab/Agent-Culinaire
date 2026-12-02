@@ -189,9 +189,9 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 **Validé quand** : les cas « recette par nom » et « à partir d'ingrédients » du jeu de test donnent un JSON valide.
 
 ### Étape 4 : Contraintes et substitutions
-- [ ] Barre latérale : temps disponible, niveau, matériel, régime (aucun, végétarien, végan, halal, sans gluten…), budget approximatif
-- [ ] Injection des contraintes dans le prompt (EF5)
-- [ ] Substitution d'un ingrédient avec mise à jour de la recette (EF6)
+- [x] Barre latérale : temps disponible, niveau, matériel, régime (aucun, végétarien, végan, halal, sans gluten…), budget approximatif
+- [x] Injection des contraintes dans le prompt (EF5)
+- [x] Substitution d'un ingrédient avec mise à jour de la recette (EF6)
 
 **Validé quand** : au moins 95 % des recettes du jeu de test respectent les contraintes.
 

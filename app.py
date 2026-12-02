@@ -3,7 +3,7 @@
 import streamlit as st
 
 from src.llm import LLMIndisponible
-from src.prompts import SYSTEM_PROMPT
+from src.prompts import prompt_systeme
 from src.recettes import ReponseInvalide, generer, parser
 from src.schemas import ListeRecettes, Recette, TexteLibre
 
@@ -54,6 +54,52 @@ def afficher(reponse) -> None:
 st.set_page_config(page_title="Agent Culinaire", page_icon="🍲")
 st.title("🍲 Agent Culinaire")
 
+# Contraintes (EF5) : renvoyées au modèle dans le prompt système à chaque question.
+with st.sidebar:
+    st.header("Mes contraintes")
+    temps = st.selectbox(
+        "Temps disponible",
+        [None, 15, 20, 30, 45, 60, 90],
+        format_func=lambda t: "Pas de limite" if t is None else f"{t} min maximum",
+    )
+    niveau = st.selectbox(
+        "Niveau",
+        [None, "debutant", "intermediaire", "confirme"],
+        format_func=lambda n: {
+            None: "Non précisé",
+            "debutant": "Débutant",
+            "intermediaire": "Intermédiaire",
+            "confirme": "Confirmé",
+        }[n],
+    )
+    materiel = st.multiselect(
+        "Matériel disponible",
+        ["four", "plaque de cuisson", "casserole", "poêle", "cocotte", "micro-ondes", "friteuse sans huile (air fryer)", "mixeur", "réfrigérateur"],
+        placeholder="Tout le matériel",
+    )
+    regime = st.selectbox(
+        "Régime",
+        [None, "vegetarien", "vegan", "halal", "sans_gluten"],
+        format_func=lambda r: {
+            None: "Aucun",
+            "vegetarien": "Végétarien",
+            "vegan": "Végan",
+            "halal": "Halal",
+            "sans_gluten": "Sans gluten",
+        }[r],
+    )
+    budget = st.number_input(
+        "Budget maximum pour le repas (dirhams, 0 = pas de limite)", min_value=0, step=10
+    )
+
+contraintes = {
+    "temps_max_min": temps,
+    "niveau": niveau,
+    "materiel_disponible": materiel,
+    "regime": regime,
+    "budget": f"{budget} dirhams (MAD) maximum pour tout le repas" if budget else None,
+}
+
 # L'historique contient le JSON validé des réponses : il est renvoyé tel quel au modèle.
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -74,7 +120,8 @@ if question := st.chat_input("Un plat, des ingrédients, une question de cuisine
         try:
             with st.spinner("Je réfléchis à votre recette…"):
                 reponse = generer(
-                    [{"role": "system", "content": SYSTEM_PROMPT}] + st.session_state.messages
+                    [{"role": "system", "content": prompt_systeme(contraintes)}]
+                    + st.session_state.messages
                 )
         except LLMIndisponible:
             st.error(

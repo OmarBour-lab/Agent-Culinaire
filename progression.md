@@ -1,17 +1,18 @@
 # Progression : Agent Culinaire
 
-_Dernière mise à jour : 2026-12-01 (Étape 3)_
+_Dernière mise à jour : 2026-12-01 (Étape 4)_
 
 ## État actuel
-- Étape en cours : 4 (Contraintes et substitutions), pas encore commencée
-- Statut : Étape 3 validée. Pour que le second modèle Gemini soit utilisé, il faut ajouter `GEMINI_MODEL_SECOURS=gemini-3.5-flash-lite` dans `.env` (à faire par l'utilisateur).
+- Étape en cours : 5 (Allergènes), pas encore commencée
+- Statut : Étape 4 validée (18/18 recettes conformes aux contraintes). `GEMINI_MODEL_SECOURS` est bien lu depuis `.env` (le script de vérification, lancé sans variable ajoutée, a reçu ses réponses de `gemini_secours`).
+- La barre latérale (temps, niveau, matériel, régime, budget en dirhams) alimente le prompt système à chaque question. Une substitution renvoie la recette complète mise à jour, en respectant les contraintes.
 - Toutes les réponses du LLM sont en JSON, validé par pydantic : une recette, une liste de 2 à 5 recettes ou un texte libre. En cas de JSON invalide, une seule nouvelle tentative est faite. L'affichage est construit à partir du JSON. La bascule passe par trois modèles : `gemini-2.5-flash`, puis `gemini-3.5-flash-lite`, puis Groq.
 
 ## Étapes
 - [x] Étape 1 : Fondations (validée le 2026-12-01)
 - [x] Étape 2 : Chatbot minimal (validée le 2026-12-01)
 - [x] Étape 3 : Recettes structurées (validée le 2026-12-01)
-- [ ] Étape 4 : Contraintes et substitutions
+- [x] Étape 4 : Contraintes et substitutions (validée le 2026-12-01)
 - [ ] Étape 5 : Allergènes
 - [ ] Étape 6 : Fiabilisation, évaluation et déploiement
 
@@ -45,6 +46,14 @@ _Dernière mise à jour : 2026-12-01 (Étape 3)_
 | 2026-12-01 | Second fournisseur Gemini `gemini_secours` = `gemini-3.5-flash-lite` (variable `GEMINI_MODEL_SECOURS`, même clé), placé entre `gemini-2.5-flash` et Groq, sans `reasoning_effort` | Le quota gratuit est compté par modèle (20 requêtes par jour pour 2.5-flash). C'est le seul modèle testé qui donne un JSON valide sur une recette (1,4 s) et sur deux listes (1,9 et 3,5 s) | `gemini-3-flash-preview` et `gemini-3.1-flash-lite` (recette valide, mais délai dépassé ou 503 sur les listes) ; `flash-lite-latest` (JSON invalide) ; 3.5/3.6/3.7/3.8-flash, `flash-latest`, Gemma 4 (503) ; `2.5-flash-lite` (404) ; plusieurs projets ou clés (le quota est par projet, et ce serait un contournement des limites) |
 | 2026-12-01 | Quantités affichées avec une virgule décimale (« 0,5 bouquet »), via `quantite_fr()` dans `app.py` | Le test dans le navigateur affichait « 0.5 », peu naturel en français | Formatage par `locale` (dépend de la machine) |
 | 2026-12-01 | `gemini-2.5-flash` reste le modèle principal | Choix de l'utilisateur dans `.env`, non remis en cause | Passer `3.5-flash-lite` en principal (plus rapide, qualité à évaluer) |
+| 2026-12-01 | Contraintes ajoutées au **prompt système** par `prompt_systeme(contraintes)` (prompt `v3`), un dict avec les clés du jeu de test (`temps_max_min`, `niveau`, `materiel_disponible`, `regime`, `budget`). Sans contrainte, le prompt de base est renvoyé tel quel | Séparer les contraintes du message utilisateur (prépare la protection contre l'injection). Le script de vérification passe les cas `con_` sans conversion | Contraintes dans le message utilisateur ; modèle pydantic `Contraintes` (inutile pour un dict de 5 clés) |
+| 2026-12-01 | Pas de champ « nombre de personnes » dans la barre latérale | Non prévu par projet.md, la requête le précise déjà (`con_07`). Validé par l'utilisateur | Champ `portions` |
+| 2026-12-01 | Budget = montant en dirhams (MAD) pour tout le repas, 0 = pas de limite. Un autre montant ou une autre devise demandés explicitement dans le message l'emportent (règle du prompt) | Choix de l'utilisateur. Vérifié dans le navigateur : « 3 euros » est bien pris en compte | Liste « petit / moyen » ; sélecteur de devise |
+| 2026-12-01 | Liste interdite `sans_gluten` ajoutée dans `tests/jeu_de_test.json` (86 mots-clés) : les mots-clés gluten de `allergenes.json` et quelques ajouts (pizza, panko, orzo, udon, ramen, cracker, cube de bouillon…) | Demande de l'utilisateur : chaque régime proposé a une liste vérifiable. Les sources consultées (blé, orge, seigle, triticale, épeautre, avoine et dérivés) sont déjà couvertes | Pas de vérification automatique du sans gluten |
+| 2026-12-01 | Matériel : les petits ustensiles (couteau, planche, saladier, fouet…) sont toujours considérés comme disponibles | Sinon « micro-ondes seul » interdirait même un bol | Les lister dans la barre latérale |
+| 2026-12-01 | Prompt : « toujours au moins 2 recettes » dans le format 2, et « s'il manque un ingrédient ou si on demande par quoi le remplacer, renvoyer la recette mise à jour (format 1) avec les autres substituts dans conseils » | `con_09` renvoyait une liste d'une seule recette (refusée par le schéma, même après la nouvelle tentative). « Par quoi remplacer le sucre ? » donnait du texte libre sans mise à jour (EF6) | Accepter une liste d'une recette ; améliorer le message de nouvelle tentative (code de l'Étape 3) |
+| 2026-12-01 | Pas de vérification des contraintes par le code dans l'application | Non demandé à l'Étape 4. La vérification déterministe est réservée aux allergènes (Étape 5) | Alerte si le temps total dépasse la limite |
+| 2026-12-02 | « friteuse sans huile (air fryer) » ajoutée au matériel de la barre latérale | Demande de l'utilisateur (appareil courant). Vérifié dans le navigateur : avec l'air fryer seul coché, 2 recettes poulet et pommes de terre n'utilisent que cet appareil | |
 
 ## Écarts par rapport à projet.md
 - Ajout de `python-dotenv` dans les dépendances, absent de la stack.
@@ -54,10 +63,18 @@ _Dernière mise à jour : 2026-12-01 (Étape 3)_
 - `schemas.py` ne contient pas encore `Profil` (prévu dans projet.md) : il servira aux Étapes 4 et 5.
 - Format `{"texte": ...}` ajouté aux schémas de projet.md.
 - Bascule à trois maillons (Gemini, second modèle Gemini, Groq) au lieu de Gemini puis Groq. La variable `GEMINI_MODEL_SECOURS` n'est pas dans la liste de la section 3 de projet.md.
+- Ajout de `tests/test_prompts.py` (injection des contraintes, 9 tests), absent de l'arborescence prévue.
+- Liste `sans_gluten` ajoutée dans `listes_interdites` de `tests/jeu_de_test.json` (fichier de l'Étape 1).
+- Prompt `v3` sans copie dans `prompts/` ni passage de `evaluer.py` (section 10 de projet.md), comme pour v1 et v2 : `evaluer.py` sera écrit à l'Étape 6.
 - `llm.py` contient une option propre à Gemini (`reasoning_effort`). Elle reste confinée dans la table des fournisseurs, et le reste du code ignore toujours quel modèle répond.
 
 ## Résultats de vérification
-- Tests pytest : 18/18 passent (`test_llm.py` : 6 avec le second modèle Gemini, `test_recettes.py` : 12).
+- Tests pytest : 27/27 passent (`test_llm.py` : 6, `test_recettes.py` : 12, `test_prompts.py` : 9).
+- **Étape 4, critère des 95 %** : les 10 cas `con_` et un cas sans gluten supplémentaire, avec le prompt v3 final, sur les vraies API, script temporaire non versionné. `gemini-2.5-flash` a été refusé pour quota, et les réponses viennent de `gemini-3.5-flash-lite`.
+  - **18/18 recettes conformes** aux contrôles automatiques (temps total, listes interdites, matériel interdit, difficulté, portions), dont 2 substitutions (végan : sucre → sirop d'agave ; halal : bœuf → poulet). Temps : 1,6 à 3,4 s, 10,7 s pour `con_07` (3 recettes).
+  - Relecture manuelle conforme : micro-ondes seul (`con_06`), gâteau sans four (`con_05`), budget plausible (`con_07`), viande halal, aucun porc ni alcool (`con_04`, `con_10`), plat sans gluten.
+  - Premier passage avec le prompt intermédiaire : 12/12 conformes, mais `con_09` en `ReponseInvalide` (liste d'une seule recette) et substitution `con_03` en texte libre, d'où la correction du prompt.
+- Navigateur intégré (Étape 4) : avec végan, 30 min et 60 dirhams, la recette de pâtes est végane, fait 20 min et indique son coût en dirhams. « Je n'ai pas de pulpe de tomate, par quoi la remplacer ? » renvoie la recette mise à jour (coulis) avec d'autres substituts. « Mon budget est de 3 euros » est pris en compte (« environ 2 euros au total »).
 - `json_object` vérifié avec un appel réel sur `gemini-2.5-flash` (2,3 s) et `qwen/qwen3.8-27b` (1,9 s).
 - 15 cas du critère (nom_01 à 05, ing_01 à 10), sur les vraies API, avec un script temporaire non versionné :
   - **15/15 valides et conformes** (bon format, 2 ou 3 recettes par liste, ingrédients manquants renseignés), sans aucune nouvelle tentative nécessaire.
@@ -80,8 +97,12 @@ _Dernière mise à jour : 2026-12-01 (Étape 3)_
 - Une question qui échoue reste dans l'historique : deux messages utilisateur peuvent se suivre (comportement de l'Étape 2, sans effet constaté).
 - Gemini renvoie souvent l'erreur 503 (surcharge). Groq est donc souvent sollicité, avec un quota de 8 000 tokens par minute : une `RateLimitError` a été observée après plusieurs recettes enchaînées. Une conversation longue (historique entier renvoyé) atteindra ce quota plus vite.
 - Gemini en texte libre : environ 6 s par recette, au-dessus de l'objectif de 5 s (à mesurer à l'Étape 6).
+- La recherche par sous-chaîne du script de vérification peut produire des faux positifs (« vin » dans « vinaigre » en halal, « four » dans « fourchette »). Aucun n'a été rencontré, mais il faudra en tenir compte dans `evaluer.py`.
+- Les contraintes (temps, niveau, matériel, régime, budget) ne sont pas vérifiées par le code dans l'application : seul le prompt les impose. Ce n'est prévu nulle part dans projet.md comme fonction de l'application. `evaluer.py` (Étape 6) mesurera leur respect. Reporté par l'utilisateur le 2026-12-02.
+- Le pluriel des unités n'est pas géré à l'affichage (« 2 gousse ail »).
+- La nouvelle tentative de l'Étape 3 renvoie toutes les erreurs de l'union pydantic, surtout celles du format `Recette`. Cela aide peu le modèle quand une liste est fautive.
 - `load_dotenv()` cherche `.env` à partir du dossier du script appelant. C'est sans effet pour `src/llm.py`, mais il faut y penser pour les scripts placés hors du projet.
 
 ## Prochaine action
-- L'utilisateur ajoute `GEMINI_MODEL_SECOURS=gemini-3.5-flash-lite` dans `.env`. L'Étape 3 est commitée et testée dans le navigateur.
-- Ensuite, commencer l'Étape 4 : barre latérale des contraintes (temps, niveau, matériel, régime, budget) et leur injection dans le prompt (EF5), en partant des 10 cas `con_` du jeu de test.
+- Commiter l'Étape 4.
+- Ensuite, commencer l'Étape 5 : profil d'allergies (14 cases et consentement explicite, SQLite dans `db.py`), transmission « éviter : … » au prompt (à ajouter dans `prompt_systeme`), détection déterministe dans `allergenes.py` (normalisation, mots entiers, voir la dette sur « laitue » et « noix de coco ») et `tests/test_allergenes.py`, en partant des 5 cas `all_` du jeu de test.
