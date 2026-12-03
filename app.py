@@ -1,5 +1,6 @@
 """Interface Streamlit de l'Agent Culinaire : discussion, préférences et recettes enregistrées."""
 
+import logging
 from datetime import date
 from uuid import uuid4
 
@@ -11,6 +12,15 @@ from src.llm import LLMIndisponible
 from src.prompts import prompt_systeme
 from src.recettes import ReponseInvalide, generer, parser
 from src.schemas import ListeRecettes, Recette, TexteLibre
+
+# Journal du serveur : modèle qui a répondu, échecs et mises de côté (src.llm).
+# app.py est relu à chaque interaction : le gestionnaire n'est ajouté qu'une fois.
+_journal_llm = logging.getLogger("src.llm")
+if not _journal_llm.handlers:
+    _gestionnaire = logging.StreamHandler()
+    _gestionnaire.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+    _journal_llm.addHandler(_gestionnaire)
+    _journal_llm.setLevel(logging.INFO)
 
 TEMPS = [None, 15, 20, 30, 45, 60, 90]
 NIVEAUX = {None: "Non précisé", "debutant": "Débutant", "intermediaire": "Intermédiaire", "confirme": "Confirmé"}

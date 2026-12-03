@@ -1,9 +1,9 @@
 # Progression : Agent Culinaire
 
-_Dernière mise à jour : 2026-12-03 (Étape 8 vérifiée en local, reste V5 en ligne)_
+_Dernière mise à jour : 2026-12-03 (Étape 8 validée)_
 
 ## État actuel
-- Étape en cours : **8 (Modèles LLM supplémentaires)**, statut : V1 à V4 vérifiés en local, **V5 (application en ligne) à vérifier après le push**. `src/llm.py` essaie 11 modèles Gemini et Groq accessibles avec les clés actuelles, dans l'ordre « fiables d'abord » : `gemini-2.5-flash`, `openai/gpt-oss-120b`, `gemini-3.5-flash-lite`, `qwen/qwen3.8-27b`, `gemini-3.1-flash-lite`, puis les Gemini 3.x Flash (3.8, 3.7, 3.6, 3.5, 3-preview) et `openai/gpt-oss-20b`. Un modèle refusé pour quota est sauté pendant le délai annoncé par le fournisseur. Évaluation : 100 % partout, p90 6,15 s (au lieu de 10,14 s), 78,8 % des requêtes en 5 s ou moins.
+- Étape en cours : aucune. **Étape 8 (Modèles LLM supplémentaires) validée le 2026-12-03** : V1 à V5 vérifiés, commit `e90294e` poussé et déployé. `src/llm.py` essaie 11 modèles Gemini et Groq accessibles avec les clés actuelles, dans l'ordre « fiables d'abord » : `gemini-2.5-flash`, `openai/gpt-oss-120b`, `gemini-3.5-flash-lite`, `qwen/qwen3.8-27b`, `gemini-3.1-flash-lite`, puis les Gemini 3.x Flash (3.8, 3.7, 3.6, 3.5, 3-preview) et `openai/gpt-oss-20b`. Un modèle refusé pour quota est sauté pendant le délai annoncé par le fournisseur. Évaluation : 100 % partout, p90 6,15 s (au lieu de 10,14 s), 78,8 % des requêtes en 5 s ou moins.
 - Étape 7 (Suivi nutritionnel, fonctionnalité secondaire n° 1 de projet.md) validée le 2026-12-03 : critères V1 à V7 vérifiés, tests manuels de l'utilisateur réussis, branche `nutrition` fusionnée dans `main` et déployée. **MVP terminé** (Étape 6 validée le 2026-12-03)
 - Statut : application déployée sur https://agent-culinaire.streamlit.app (Streamlit Community Cloud, code sur https://github.com/OmarBour-lab/Agent-Culinaire, branche `main`). CA1 à CA5 vérifiés sur l'application en ligne, rapport d'évaluation généré (`prompts/rapport_v6.json`). Seul le critère de temps de réponse (90 % en 5 s ou moins) n'est pas atteint.
 - Étape 7 (en local) : bouton « 🍳 J'ai cuisiné cette recette » sous chaque recette de la discussion. Une fenêtre montre les aliments Ciqual retenus (menu à confirmer si c'est ambigu), le tableau par portion (énergie, protéines, glucides, sucres, lipides, fibres, sel), « fiable » ou « approximatif » et la source. « Enregistrer dans mon suivi » ajoute l'entrée à « 🥗 Mon suivi nutritionnel » (page « Mes recettes »), dans le navigateur, avec le même consentement. Depuis une recette enregistrée ou une entrée du suivi, « 💬 Nouvelle conversation avec cette recette » ouvre une discussion qui commence par cette recette (changer un ingrédient, demander une recette proche).
@@ -18,7 +18,7 @@ _Dernière mise à jour : 2026-12-03 (Étape 8 vérifiée en local, reste V5 en 
 - [x] Étape 5 bis : Profil, conversations et recettes enregistrés (ajoutée et validée le 2026-12-02)
 - [x] Étape 6 : Fiabilisation, évaluation et déploiement (validée le 2026-12-03)
 - [x] Étape 7 : Suivi nutritionnel (EF12, CIQUAL) (validée le 2026-12-03)
-- [ ] Étape 8 : Modèles LLM supplémentaires (V1 à V4 vérifiés le 2026-12-03, V5 en attente du déploiement)
+- [x] Étape 8 : Modèles LLM supplémentaires (validée le 2026-12-03)
 
 ## Décisions prises
 | Date | Décision | Raison | Alternatives écartées |
@@ -123,6 +123,7 @@ _Dernière mise à jour : 2026-12-03 (Étape 8 vérifiée en local, reste V5 en 
 | 2026-12-03 | **Ordre « fiables d'abord »** : `2.5-flash`, `gpt-oss-120b`, `3.5-flash-lite`, `qwen3.8-27b`, `3.1-flash-lite`, puis Gemini 3.8, 3.7, 3.6, 3.5 Flash et `3-flash-preview`, puis `gpt-oss-20b`. Remplace « 2.5-flash principal » (2026-12-01) et « gemini_secours » (même modèle, maintenant 3e) | Choix de l'utilisateur après mesure : avec les Gemini 3.x en tête (ordre « meilleurs d'abord » demandé au départ), p90 32,6 s (requêtes à 43, 50 et 68 s : 503, délais dépassés, réponses en 6 à 20 s, quota journalier épuisé après quelques requêtes), sans qualité mesurée supérieure (100 % pour tous les modèles) | Meilleurs d'abord (Gemini 3.x en tête) |
 | 2026-12-03 | **Mise de côté** d'un modèle, en mémoire du processus (partagée par les visiteurs, comme le quota) : 429 → délai annoncé (`retry-after`, sinon `retryDelay` de Gemini, sinon 60 s) ; 404 → jusqu'au redémarrage ; délai dépassé → 60 s ; 503 et autres erreurs → aucune (réessayé à la question suivante) | Remarque de l'utilisateur : les quotas sont par minute ou par jour selon le modèle. Gemini indique le délai (41 039 s observées pour un quota journalier) | Durée fixe de 10 min (proposée puis abandonnée) |
 | 2026-12-03 | Niveau de réflexion des Gemini 3.x Flash : `low` | `none`, `minimal` et `low` donnent le même temps (`3-flash-preview` : 8,5 à 9,3 s) ; `minimal` refusé par 3.8 (400) | `none` |
+| 2026-12-03 | `app.py` affiche le journal de `src.llm` (niveau INFO, avec l'heure) dans les journaux du serveur : « Réponse de <modèle> », échecs, mises de côté | Demande de l'utilisateur : savoir quel modèle a répondu sur l'application en ligne. Seul ce journal est réglé, pour ne pas afficher celui des autres bibliothèques. Le reste du code ignore toujours le modèle | Réglage global (`basicConfig`, trop bavard) ; afficher le modèle dans l'interface |
 | 2026-12-03 | `evaluer.py` : option `--suffixe` (nom du rapport) | Garder `rapport_v6.json` comme référence, le prompt n'ayant pas changé | Écraser le rapport |
 
 ## Écarts par rapport à projet.md
@@ -156,7 +157,8 @@ _Dernière mise à jour : 2026-12-03 (Étape 8 vérifiée en local, reste V5 en 
   - **V3, ordre « fiables d'abord »** (`prompts/rapport_v6_etape8_fiables.json`) : JSON **100 %**, format **100 %** (33/33, `all_05` conforme cette fois), contraintes **100 %** (15/15), allergènes **100 %** (6/6), 5/5 sans allergène restant, injections 3/3, **0 sans réponse** ; moyenne 3,46 s, **p90 6,15 s**, **78,8 %** en 5 s ou moins (objectif de 90 % toujours non atteint). Appels réussis : 30 de `2.5-flash`, 5 de `gpt-oss-120b` après un 503 de `2.5-flash` (certains cas font 2 appels). Relecture des noms de plats : cohérents ; `all_05` (allergie poissons) propose un tajine de fruits de mer.
   - **V4** : bascule réelle vue dans les deux rapports (503 → modèle suivant ; 429 → mise de côté du délai annoncé ; délai dépassé → 60 s). Application locale (navigateur intégré) : crêpes complètes, puis « Remplace le beurre » → huile végétale, recette mise à jour et autres substituts dans les conseils.
   - En-tête `retry-after` de Groq : non observé (aucun 429 Groq provoqué ; une requête de 5 000 tokens a été acceptée). Sans lui, la mise de côté est de 60 s.
-  - **V5** : non vérifié (application en ligne pas encore redéployée).
+  - **V5** (après le push de `e90294e` ; l'application a redémarré, page indisponible quelques secondes) : sur https://agent-culinaire.streamlit.app, sans consentement, « Une recette de gâteau au yaourt » → recette complète (6 portions, temps, quantités en pots, 6 étapes) ; « Je n'ai pas d'huile, par quoi la remplacer ? » → même recette avec un demi-pot de beurre fondu, étapes adaptées, autres substituts dans les conseils. Le modèle qui a répondu en ligne n'est pas visible (journaux de Streamlit Cloud accessibles seulement depuis le compte de l'utilisateur). Test de l'utilisateur (pancakes, « Remplace le beurre et le sucre » → huile et sirop d'agave) également conforme, fait avant le push. Après le retrait des anciens secrets, test de l'utilisateur en ligne (kebab, puis « je veux plutôt du poulet ») conforme, et journaux de démarrage sans erreur.
+  - Journal du modèle (local) : la question sur la coriandre écrit une seule ligne `INFO Réponse de gemini-2.5-flash` dans les journaux du serveur ; pytest 529/529.
 - **Étape 7, tests manuels de l'utilisateur** (2026-12-03, serveur local relancé) : déclarés réussis par l'utilisateur.
 - **Étape 7, critères V1 à V7** (2026-12-03, en local, sans appel au LLM) :
   - **V1** : pytest **523/523** (`test_nutrition.py` : 31 tests, dont une omelette calculée à la main ; `test_stockage.py` étendu aux recettes cuisinées).
@@ -248,7 +250,6 @@ _Dernière mise à jour : 2026-12-03 (Étape 8 vérifiée en local, reste V5 en 
 - Étape 8 : `all_05` (allergie poissons) : tajine de fruits de mer proposé. Le code ne signale que les poissons ; une allergie croisée aux crustacés et mollusques n'est pas prise en compte.
 
 ## Prochaine action
-- Commit de l'Étape 8 et push sur `main` (redéploiement automatique). Les anciens secrets `GEMINI_MODEL`, `GEMINI_MODEL_SECOURS` et `GROQ_MODEL` peuvent rester dans Streamlit (ignorés) ou être retirés.
-- **V5** : sur https://agent-culinaire.streamlit.app, demander une recette puis « Remplace le beurre » et vérifier qu'elles s'affichent. Si c'est bon, cocher l'Étape 8 comme validée.
+- Facultatif : retirer des secrets Streamlit `GEMINI_MODEL`, `GEMINI_MODEL_SECOURS` et `GROQ_MODEL` (ignorés).
 - Décider avec l'utilisateur de la mise à jour de la section 3 de projet.md (variables d'environnement).
 - Ensuite : Étape 9, historique (portion consommée, suppression d'une entrée), après validation du plan.
