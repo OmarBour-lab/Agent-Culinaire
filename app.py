@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import streamlit as st
 
-from src import nutrition, stockage
+from src import nutrition, securite, stockage
 from src.allergenes import LIBELLES, detecter, libelle, nettoyer_autres
 from src.llm import LLMIndisponible
 from src.prompts import prompt_systeme
@@ -136,6 +136,12 @@ def afficher_recette(recette: Recette, allergies: list[str], cle: str | None = N
         st.warning("Ingrédients à prévoir : " + ", ".join(recette.ingredients_manquants))
     st.markdown("**Étapes**")
     st.markdown("\n".join(f"{n}. {etape}" for n, etape in enumerate(recette.etapes, 1)))
+    # Règles fixes du code (EF10), pas du LLM.
+    if avertissements := securite.avertissements(recette):
+        st.warning(
+            "🛡️ **Sécurité alimentaire**\n\n" + "\n".join(f"- {a}" for a in avertissements)
+            + f"\n\nSource : {securite.SOURCE}."
+        )
     if recette.conseils:
         st.info(recette.conseils)
     # Bouton seulement dans la discussion (pas pour une recette déjà enregistrée qu'on relit).
