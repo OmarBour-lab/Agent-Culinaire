@@ -3,6 +3,7 @@
 Lancement depuis la racine du projet :
     .venv\\Scripts\\python -m tests.evaluer             (tous les cas)
     .venv\\Scripts\\python -m tests.evaluer --ids nom_01,all_02
+    .venv\\Scripts\\python -m tests.evaluer --suffixe etape8   (rapport_<version>_etape8.json)
 
 Rapport : prompts/rapport_<version du prompt>.json (scores, réponses complètes et critères
 à vérifier à la main) et résumé affiché dans le terminal.
@@ -210,6 +211,7 @@ def scores(resultats: list[dict]) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--ids", help="identifiants des cas à lancer, séparés par des virgules")
+    parser.add_argument("--suffixe", help="ajouté au nom du rapport pour ne pas écraser le précédent")
     args = parser.parse_args()
     cas = JEU["cas"]
     if args.ids:
@@ -233,6 +235,8 @@ def main():
     chemin = RACINE / "prompts" / f"rapport_{VERSION}.json"
     if args.ids:
         chemin = chemin.with_name(f"rapport_{VERSION}_partiel.json")
+    if args.suffixe:
+        chemin = chemin.with_name(f"{chemin.stem}_{args.suffixe}.json")
     chemin.write_text(json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8")
     print("\nScores :", json.dumps(rapport["scores"], ensure_ascii=False, indent=2))
     print(f"Rapport : {chemin.relative_to(RACINE)}")
