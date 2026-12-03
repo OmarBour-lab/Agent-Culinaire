@@ -1,9 +1,10 @@
 # Progression : Agent Culinaire
 
-_Dernière mise à jour : 2026-12-03 (Étape 10 validée)_
+_Dernière mise à jour : 2026-12-03 (Étape 11 validée)_
 
 ## État actuel
-- Étape en cours : aucune. **Étape 10 (Sécurité alimentaire, EF10, point 6 de la section 8) validée le 2026-12-03** en local (V1 à V3), non commitée : `src/securite.py` ajoute sous chaque recette un encadré « 🛡️ Sécurité alimentaire » calculé par le code (volaille, œufs crus ou peu cuits, restes), avec la source (Anses, Institut Pasteur). Étape 11 (export JSON, point 8) planifiée.
+- Étape en cours : aucune. **Étape 11 (Export JSON, EF23, point 8 de la section 8) validée le 2026-12-03** en local (V1, V2), non commitée : bouton « 📥 Télécharger mes données (JSON) » dans « Mes préférences » > « Mes données ». Les fonctionnalités prévues sont terminées ; les points 4, 5, 7 et 9 de la section 8 vont en perspectives.
+- **Étape 10 (Sécurité alimentaire, EF10, point 6 de la section 8) validée le 2026-12-03** en local (V1 à V3), commitée (`2a05cf7`), non poussée : `src/securite.py` ajoute sous chaque recette un encadré « 🛡️ Sécurité alimentaire » calculé par le code (volaille, œufs crus ou peu cuits, restes), avec la source (Anses, Institut Pasteur).
 - **Étape 9 (Historique du suivi nutritionnel) validée le 2026-12-03** en local (V1 à V4), commitée (`f178a84`) et poussée : dans « 🥗 Mon suivi nutritionnel », chaque entrée indique les portions mangées et les valeurs consommées ; la portion se choisit dans « J'ai cuisiné cette recette » (1 par défaut) et se modifie ensuite dans l'entrée ; « 🗑 Supprimer cette entrée ».
 - **Étape 8 (Modèles LLM supplémentaires) validée le 2026-12-03** : V1 à V5 vérifiés, commit `e90294e` poussé et déployé. `src/llm.py` essaie 11 modèles Gemini et Groq accessibles avec les clés actuelles, dans l'ordre « fiables d'abord » : `gemini-2.5-flash`, `openai/gpt-oss-120b`, `gemini-3.5-flash-lite`, `qwen/qwen3.8-27b`, `gemini-3.1-flash-lite`, puis les Gemini 3.x Flash (3.8, 3.7, 3.6, 3.5, 3-preview) et `openai/gpt-oss-20b`. Un modèle refusé pour quota est sauté pendant le délai annoncé par le fournisseur. Évaluation : 100 % partout, p90 6,15 s (au lieu de 10,14 s), 78,8 % des requêtes en 5 s ou moins.
 - Étape 7 (Suivi nutritionnel, fonctionnalité secondaire n° 1 de projet.md) validée le 2026-12-03 : critères V1 à V7 vérifiés, tests manuels de l'utilisateur réussis, branche `nutrition` fusionnée dans `main` et déployée. **MVP terminé** (Étape 6 validée le 2026-12-03)
@@ -23,7 +24,7 @@ _Dernière mise à jour : 2026-12-03 (Étape 10 validée)_
 - [x] Étape 8 : Modèles LLM supplémentaires (validée le 2026-12-03)
 - [x] Étape 9 : Historique du suivi nutritionnel (EF13, EF15, EF22 : portion consommée, suppression d'une entrée) (validée le 2026-12-03)
 - [x] Étape 10 : Sécurité alimentaire (EF10) (validée le 2026-12-03)
-- [ ] Étape 11 : Export JSON des données (EF23)
+- [x] Étape 11 : Export JSON des données (EF23) (validée le 2026-12-03)
 
 ## Décisions prises
 | Date | Décision | Raison | Alternatives écartées |
@@ -140,6 +141,8 @@ _Dernière mise à jour : 2026-12-03 (Étape 10 validée)_
 | 2026-12-03 | Étape 10 : messages tirés de sources lues le 2026-12-03 : Anses (« Comment garantir l'hygiène des aliments dans son réfrigérateur ? », « Conseils d'hygiène dans la cuisine », lues sur sante.fr car anses.fr bloque les accès automatisés, navigateur intégré compris) et Institut Pasteur (CNR Salmonella). Aucune température à cœur pour la volaille | Pas de chiffre sans source française lue ; l'Anses renvoie elle-même vers ces fiches sur sante.fr | Chiffres de mémoire ; sources canadiennes ou américaines (74 °C) |
 | 2026-12-03 | Règles : **volaille** (poulet, dinde, canard…, sauf bouillon, fond, cube, œuf de caille) ; **œufs crus** (œuf dans les ingrédients et cuisson de 0 min, ou nom contenant mousse, tiramisu, mayonnaise, à la coque, mollet, poché) ; **restes** (cuisson > 0 ou produit animal). Mots normalisés et en mots entiers comme les allergènes (`normaliser`, `_contient` et `MOTS_CLES` importés de `allergenes.py`) | Les trois exemples de projet.md ; l'Anses vise toute préparation cuite (spores) et les produits animaux | Viande hachée, riz réchauffé (non demandés) ; restes seulement pour les produits animaux |
 | 2026-12-03 | Encadré orange après les étapes, dans `afficher_recette` (discussion, recettes enregistrées), avec la source ; mention des publics fragiles reprise de l'Institut Pasteur | Visible sans concurrencer l'alerte rouge des allergènes ; grossesse citée comme public, sans fonctionnalité dédiée (hors périmètre) | En tête de recette ; texte du LLM |
+| 2026-12-03 | Étape 11 : `st.download_button` « 📥 Télécharger mes données (JSON) » dans « Mes données » ; contenu = `Donnees` complet (`model_dump_json(indent=2)`, consentement de la visite en cours) ; fichier `agent_culinaire_donnees_AAAA-MM-JJ.json` ; disponible aussi sans consentement ; pas d'import | Même format que le `localStorage`, relisible par `stockage.charger` ; la personne peut récupérer ce que l'application connaît d'elle pendant la visite | Export seulement avec consentement ; fonction d'import (non demandée) |
+| 2026-12-03 | Vérification de l'export sans télécharger sur la machine : clic du lien intercepté dans la page, fichier lu depuis le serveur local | Aucun téléchargement de fichier sans accord | Téléchargement réel |
 
 ## Écarts par rapport à projet.md
 - Étape 9 : projet.md § 8 point 3 n'a pas de case à cocher (comme le point 1) ; critères V1 à V4 proposés par Claude (projet.md n'en a pas) ; « favoris » déjà couverts par l'Étape 5 bis, rien ajouté.
@@ -165,6 +168,9 @@ _Dernière mise à jour : 2026-12-03 (Étape 10 validée)_
 - Étape 8 : noms des modèles dans `src/llm.py` et non dans `.env` ; la liste de variables de la section 3 de projet.md (`GEMINI_MODEL`, `GROQ_MODEL`) est donc périmée (projet.md non modifié, en attente de l'accord de l'utilisateur) ; section 3 mise à jour le 2026-12-03 avec son accord. Gemini n'est plus « principal puis Groq en secours » : les deux fournisseurs sont mêlés dans un seul ordre. Critères de validation V1 à V5 proposés par Claude (projet.md n'en a pas) : V1 pytest ; V2 4 cas réels par modèle ; V3 `evaluer.py` complet (JSON ≥ 95 %, contraintes ≥ 95 %, allergènes 100 %, aucun cas sans réponse) ; V4 bascule réelle et application locale ; V5 application en ligne.
 
 ## Résultats de vérification
+- **Étape 11** (2026-12-03, local, navigateur intégré, données d'essai injectées puis effacées) :
+  - **V1** : pytest **535/535** (aller-retour déjà couvert par `test_aller_retour_complet`, aucun test ajouté).
+  - **V2** : avec consentement, fichier servi `agent_culinaire_donnees_2026-12-03.json` (`application/json`) : profil (végétarien, lait, kiwi), 1 conversation, 1 recette, 1 entrée du suivi (1,5 portion), accents lisibles ; `stockage.charger` le relit **à l'identique**. Sans consentement (« Pas maintenant ») : bouton présent, export avec `consentement: false` et les données de la visite.
 - **Étape 10** (2026-12-03, local) :
   - **V1** : pytest **535/535** (`tests/test_securite.py` : 5 tests, volaille, exclusions, œufs crus, œufs cuits, restes).
   - **V2** : règles appliquées aux 43 recettes de `prompts/rapport_v6.json`. Volaille : 6/6 recettes au poulet, aucune fausse alerte. Œufs crus : aucun cas dans le rapport ; mousse au chocolat végane (aquafaba) non signalée, à juste titre. Restes : 42/43 (toutes sauf la mousse végane), dont l'amlou et le gâteau au chocolat, superflus.
@@ -279,7 +285,6 @@ _Dernière mise à jour : 2026-12-03 (Étape 10 validée)_
 - Étape 9 : la clé du champ de la fenêtre « J'ai cuisiné » dépend du nom de la recette : deux recettes de même nom dans une discussion partagent la valeur choisie.
 
 ## Prochaine action
-- Commiter l'Étape 10 (et la pousser pour la déployer).
-- Étape 11 (plan validé le 2026-12-03) : bouton « 📥 Télécharger mes données (JSON) » dans « Mes préférences » > « Mes données » (`st.download_button`, `Donnees.model_dump_json(indent=2)`, fichier `agent_culinaire_donnees_AAAA-MM-JJ.json`, disponible aussi sans consentement, pas d'import) ; V1 pytest, V2 fichier téléchargé relu à l'identique par `stockage.charger`.
-- Tester l'Étape 9 en ligne (portion, suppression, rechargement).
+- Commiter l'Étape 11, pousser `main` (Étapes 10 et 11) pour la mise en ligne, puis tester en ligne : encadré de sécurité sous une recette de poulet, export JSON, et l'Étape 9 (portion, suppression, rechargement).
+- Rapport : critère « 90 % en 5 s » non atteint (78,8 %) à présenter comme limite ; points 4 (bilans), 5 (carences), 7 (anti-gaspillage) et 9 (modèle local) en « Améliorations et perspectives ».
 - Facultatif : retirer des secrets Streamlit `GEMINI_MODEL`, `GEMINI_MODEL_SECOURS` et `GROQ_MODEL` (ignorés) ; projet.md sections 5 et 9 (« Gemini -> Groq en secours ») avec l'accord de l'utilisateur.

@@ -345,6 +345,13 @@ def preferences() -> None:
         "Les données restent sur cet appareil, rien n'est conservé sur le serveur. "
         "Sans cette case, elles servent seulement pendant cette visite."
     )
+    # Export (EF23) : tout ce que l'application connaît de la personne, avec ou sans consentement.
+    st.download_button(
+        "📥 Télécharger mes données (JSON)",
+        data=etat.donnees.model_copy(update={"consentement": etat.enregistrer}).model_dump_json(indent=2),
+        file_name=f"agent_culinaire_donnees_{date.today().isoformat()}.json",
+        mime="application/json",
+    )
     with st.popover("Supprimer toutes mes données"):
         st.warning("Profil, conversations, recettes enregistrées et suivi nutritionnel seront effacés de ce navigateur.")
         st.button("Oui, tout supprimer", on_click=tout_supprimer, type="primary")
