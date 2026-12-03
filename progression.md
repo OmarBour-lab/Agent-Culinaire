@@ -1,6 +1,6 @@
 # Progression : Agent Culinaire
 
-_Dernière mise à jour : 2026-12-03 (Étape 7 validée)_
+_Dernière mise à jour : 2026-12-03 (Étape 7 validée, Étape 8 redéfinie)_
 
 ## État actuel
 - Étape en cours : aucune. Étape 7 (Suivi nutritionnel, fonctionnalité secondaire n° 1 de projet.md) validée le 2026-12-03 : critères V1 à V7 vérifiés, tests manuels de l'utilisateur réussis, branche `nutrition` fusionnée dans `main` et déployée. **MVP terminé** (Étape 6 validée le 2026-12-03)
@@ -114,6 +114,7 @@ _Dernière mise à jour : 2026-12-03 (Étape 7 validée)_
 | 2026-12-03 | Section renommée « 🥗 Mon suivi nutritionnel » (au lieu de « Recettes cuisinées ») | Demande de l'utilisateur : terme lié à la nutrition | |
 | 2026-12-03 | Bouton « 💬 Nouvelle conversation avec cette recette » dans la fenêtre d'une recette enregistrée et dans chaque entrée du suivi : la discussion commence par « Reprise : <nom> » puis la recette en JSON (format habituel de l'historique), sans appel au LLM ; elle n'est ajoutée à la liste des conversations qu'à la première question. Chaque entrée du suivi garde donc la recette complète (`RepasCuisine.recette`) | Demande de l'utilisateur. Le modèle reçoit la recette dans l'historique, comme pour une substitution (EF6). Message court car il sert de titre | Message système dédié ; nouvel appel au LLM pour réafficher la recette |
 | 2026-12-03 | Consentement : texte de la fenêtre inchangé ; seul l'avertissement de « Supprimer toutes mes données » mentionne les recettes cuisinées | Les recettes cuisinées font partie de « mes recettes » ; changement minimal | Nouveau texte de consentement |
+| 2026-12-03 | Prochaine étape (8) : ajouter des modèles LLM ; projet.md section 8 : nouvel item n° 2, les suivants décalés de 1 | Demande de l'utilisateur | Garder l'historique (portion consommée) en n° 2 |
 
 ## Écarts par rapport à projet.md
 - Ajout de `python-dotenv` dans les dépendances, absent de la stack.
@@ -223,4 +224,4 @@ _Dernière mise à jour : 2026-12-03 (Étape 7 validée)_
 
 ## Prochaine action
 - Vérifier rapidement le suivi nutritionnel sur https://agent-culinaire.streamlit.app après le redéploiement.
-- Ensuite : Étape 8, fonctionnalité secondaire n° 2 (historique : portion consommée, suppression d'une entrée), après validation du plan.
+- Ensuite : Étape 8, modèles LLM supplémentaires (nouvelle fonctionnalité secondaire n° 2 de projet.md), après validation du plan. Puis Étape 9 : historique (portion consommée, suppression d'une entrée).

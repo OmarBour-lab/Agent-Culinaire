@@ -243,13 +243,14 @@ Tout est stocké dans le navigateur de chaque personne (`localStorage`), **aprè
 ## 8. Fonctionnalités secondaires (après le MVP, dans cet ordre)
 
 1. **Suivi nutritionnel (EF12)** : bouton « J'ai cuisiné cette recette », correspondance des ingrédients avec CIQUAL (recherche floue sur les noms français, confirmation si le résultat est ambigu), calcul des calories, glucides, sucres, protéines, lipides, fibres et sel par portion, enregistrement dans le navigateur (comme à l'Étape 5 bis). Mentionner le niveau de confiance si un ingrédient n'est pas trouvé.
-2. **Historique et favoris (EF13, EF15, EF22)** : ajustement de la portion consommée, suppression d'une entrée. Les recettes enregistrées et la reprise des conversations sont faites à l'Étape 5 bis.
-3. **Bilans (EF16, EF17)** : bilan journalier et hebdomadaire avec un graphique, objectif calorique.
-4. **Carences (EF18-EF20)** : moyenne sur 7 jours comparée aux références ANSES pour 4 à 5 nutriments, puis injection dans le prompt (« privilégier des recettes riches en fer ») avec une explication pour l'utilisateur.
-5. **Sécurité alimentaire (EF10)** : règles fixes dans `securite.py` (volaille bien cuite, œufs crus, conservation des restes) qui ajoutent un avertissement.
-6. **Anti-gaspillage (EF7)** : l'utilisateur signale les ingrédients proches de la péremption, et l'agent les met en priorité.
-7. **Données personnelles (EF23)** : export JSON (la suppression complète est faite à l'Étape 5 bis).
-8. **Modèle local (en dernier)** : Ollama avec `qwen3:4b` (mode « thinking » désactivé) ou `gemma3:4b` en alternative.
+2. **Modèles LLM supplémentaires** : ajouter d'autres modèles gratuits dans `llm.py` (compatibles OpenAI, le reste du code ne sait toujours pas quel modèle répond), pour réduire les pannes (erreurs 503 de Gemini, quota de Groq) et le temps de réponse. Modèles, ordre de bascule et éventuel choix dans l'interface : à préciser dans le plan de l'étape.
+3. **Historique et favoris (EF13, EF15, EF22)** : ajustement de la portion consommée, suppression d'une entrée. Les recettes enregistrées et la reprise des conversations sont faites à l'Étape 5 bis.
+4. **Bilans (EF16, EF17)** : bilan journalier et hebdomadaire avec un graphique, objectif calorique.
+5. **Carences (EF18-EF20)** : moyenne sur 7 jours comparée aux références ANSES pour 4 à 5 nutriments, puis injection dans le prompt (« privilégier des recettes riches en fer ») avec une explication pour l'utilisateur.
+6. **Sécurité alimentaire (EF10)** : règles fixes dans `securite.py` (volaille bien cuite, œufs crus, conservation des restes) qui ajoutent un avertissement.
+7. **Anti-gaspillage (EF7)** : l'utilisateur signale les ingrédients proches de la péremption, et l'agent les met en priorité.
+8. **Données personnelles (EF23)** : export JSON (la suppression complète est faite à l'Étape 5 bis).
+9. **Modèle local (en dernier)** : Ollama avec `qwen3:4b` (mode « thinking » désactivé) ou `gemma3:4b` en alternative.
    - Machine cible : RTX A500 Laptop (4 Go de VRAM), i7-1360P. Un modèle de 4B en Q4 (environ 2,5 à 3 Go) tient entièrement dans le GPU, ce qui n'est pas le cas des modèles plus gros.
    - Interrupteur « Mode confidentiel (local) » dans l'interface. Il suffit d'ajouter `http://localhost:11434/v1` dans `llm.py`.
    - Compromis assumé : plus lent (environ 20 à 40 s par recette) et de qualité inférieure. Le critère des 5 s ne s'applique pas à ce mode.
