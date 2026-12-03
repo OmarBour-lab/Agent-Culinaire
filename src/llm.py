@@ -70,7 +70,9 @@ def repondre(messages: list[dict]) -> str:
     """Envoie les messages (format OpenAI) au premier fournisseur qui répond."""
     for fournisseur in FOURNISSEURS:
         try:
-            return _appeler(fournisseur, messages)
+            texte = _appeler(fournisseur, messages)
+            logger.info("Réponse de %s", fournisseur["nom"])
+            return texte
         except (APIError, LLMIndisponible) as erreur:
             logger.warning("Échec de %s : %s", fournisseur["nom"], type(erreur).__name__)
     raise LLMIndisponible("tous les fournisseurs ont échoué")

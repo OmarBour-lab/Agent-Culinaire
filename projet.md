@@ -215,10 +215,10 @@ Tout est stocké dans le navigateur de chaque personne (`localStorage`), **aprè
 **Limites assumées** : pas de synchronisation entre appareils, et vider les données du navigateur efface tout. Des comptes avec une base en ligne pourront venir après le MVP.
 
 ### Étape 6 : Fiabilisation, évaluation et déploiement
-- [ ] `tests/evaluer.py` : exécute les 30 cas et produit un rapport (JSON valide en %, contraintes respectées en %, allergènes détectés en %, temps de réponse moyen et 90e centile)
-- [ ] Prompts versionnés dans `prompts/` avec leur score
-- [ ] Avertissement « ne remplace pas un avis médical » visible
-- [ ] Protection simple contre l'injection de prompt (instructions système séparées, entrée utilisateur jamais traitée comme une consigne système)
+- [x] `tests/evaluer.py` : exécute les 30 cas et produit un rapport (JSON valide en %, contraintes respectées en %, allergènes détectés en %, temps de réponse moyen et 90e centile)
+- [x] Prompts versionnés dans `prompts/` avec leur score
+- [x] Avertissement « ne remplace pas un avis médical » visible
+- [x] Protection simple contre l'injection de prompt (instructions système séparées, entrée utilisateur jamais traitée comme une consigne système)
 - [ ] Déploiement sur Streamlit Community Cloud (clés dans les *secrets*)
 
 **Validé quand** : l'application déployée passe les scénarios CA1 à CA5 et le rapport d'évaluation est généré.

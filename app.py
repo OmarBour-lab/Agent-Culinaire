@@ -338,6 +338,8 @@ if "messages" not in etat:
 if not etat.enregistrer and not etat.get("consentement_repondu"):
     demander_consentement()
 
+# Avertissement permanent (projet.md, section 2), en haut de chaque page.
+st.caption("⚕️ Cet outil ne remplace pas un avis médical ou diététique.")
 page.run()
 
 # Barre latérale après la page : elle montre l'état à jour (nouvelle conversation, profil modifié).
