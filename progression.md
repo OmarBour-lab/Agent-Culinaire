@@ -1,9 +1,9 @@
 # Progression : Agent Culinaire
 
-_Dernière mise à jour : 2026-12-03 (Étape 6)_
+_Dernière mise à jour : 2026-12-03 (Étape 7)_
 
 ## État actuel
-- Étape en cours : aucune, **MVP terminé** (Étape 6 validée le 2026-12-03)
+- Étape en cours : 7 (Suivi nutritionnel, fonctionnalité secondaire n° 1 de projet.md), plan proposé, pas encore validé. **MVP terminé** (Étape 6 validée le 2026-12-03)
 - Statut : application déployée sur https://agent-culinaire.streamlit.app (Streamlit Community Cloud, code sur https://github.com/OmarBour-lab/Agent-Culinaire, branche `main`). CA1 à CA5 vérifiés sur l'application en ligne, rapport d'évaluation généré (`prompts/rapport_v6.json`). Seul le critère de temps de réponse (90 % en 5 s ou moins) n'est pas atteint.
 - Barre latérale : « Nouvelle conversation », la liste des conversations dans une zone qui défile seule (reprise, suppression), puis les liens « Mes recettes » et « Mes préférences » avec un résumé du profil. La page « Mes préférences » réunit les contraintes, les allergies et « Mes données » (consentement unique, « Supprimer toutes mes données »). Avec consentement, tout est enregistré dans le `localStorage` du navigateur, rien sur le serveur.
 
@@ -15,6 +15,7 @@ _Dernière mise à jour : 2026-12-03 (Étape 6)_
 - [x] Étape 5 : Allergènes (validée le 2026-12-02)
 - [x] Étape 5 bis : Profil, conversations et recettes enregistrés (ajoutée et validée le 2026-12-02)
 - [x] Étape 6 : Fiabilisation, évaluation et déploiement (validée le 2026-12-03)
+- [ ] Étape 7 : Suivi nutritionnel (EF12, CIQUAL), en local sur une branche `nutrition`, déployée seulement après validation
 
 ## Décisions prises
 | Date | Décision | Raison | Alternatives écartées |
@@ -191,5 +192,5 @@ _Dernière mise à jour : 2026-12-03 (Étape 6)_
 - Streamlit Community Cloud endort l'application après une période sans visite : le premier visiteur doit la réveiller (environ une minute). Les données des navigateurs ne sont pas touchées.
 
 ## Prochaine action
-- Committer la mise à jour de progression.md et projet.md (le `git push` redéploie l'application automatiquement).
-- MVP terminé. Fonctionnalités secondaires dans l'ordre de projet.md, section 8 : d'abord le suivi nutritionnel (EF12, CIQUAL). Proposer le plan avant d'écrire quoi que ce soit. Option à discuter avant : travailler le temps de réponse (critère « Qualité » non atteint).
+- Étape 7 (suivi nutritionnel) : faire valider le plan proposé avant d'écrire quoi que ce soit. Questions ouvertes : poids d'une « pièce » (tableau dans le code ou estimation par le LLM), ingrédients locaux (équivalents CIQUAL ou `ingredients_locaux.csv`), téléchargement de la table CIQUAL (par Claude avec accord, ou par l'utilisateur), critère de validation.
+- Travailler sur une branche `nutrition`, en local. Fusionner dans `main` et pousser (ce qui redéploie le site) seulement après validation par l'utilisateur.
