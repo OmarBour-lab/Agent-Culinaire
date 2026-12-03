@@ -39,8 +39,7 @@ Public visé : les personnes qui manquent d'idées ou de temps pour cuisiner et 
 | Langage | Python 3.11+ |
 | Interface | Streamlit (`st.chat_message`, `st.chat_input`, barre latérale des conversations, pages « Mes préférences » et « Mes recettes ») |
 | Client LLM | Bibliothèque `openai` (format compatible OpenAI pour tous les fournisseurs) |
-| LLM principal | Google Gemini, modèle **Flash** de l'offre gratuite (Google AI Studio) |
-| LLM de secours | Groq (modèle ouvert gratuit, ex. Llama ou Qwen) |
+| LLM | Modèles gratuits Google Gemini (**Flash**, Google AI Studio) et Groq (modèles ouverts), essayés dans un seul ordre de bascule défini dans `src/llm.py` (depuis l'Étape 8) |
 | Stockage | `localStorage` du navigateur (profil, conversations, recettes enregistrées), voir Étape 5 bis |
 | Validation des données | `pydantic` |
 | Tests | `pytest` et un script d'évaluation maison |
@@ -54,15 +53,13 @@ Public visé : les personnes qui manquent d'idées ou de temps pour cuisiner et 
 | Groq | `https://api.groq.com/openai/v1` |
 | Ollama (secondaire, à la fin) | `http://localhost:11434/v1` |
 
-Les noms exacts des modèles changent souvent : ils sont mis dans `.env` et doivent être vérifiés dans AI Studio et la console Groq. Le modèle **Pro** de Gemini est à éviter, car son quota gratuit est très réduit.
+Les noms exacts des modèles changent souvent : ils sont listés avec leurs options dans `src/llm.py` (`FOURNISSEURS`) et doivent être vérifiés dans AI Studio et la console Groq. Le modèle **Pro** de Gemini est à éviter, car son quota gratuit est très réduit.
 
 ### Variables d'environnement (`.env`, jamais versionné)
 
 ```
 GEMINI_API_KEY=...
-GEMINI_MODEL=gemini-...-flash
 GROQ_API_KEY=...
-GROQ_MODEL=...
 LLM_TEMPERATURE=0.3
 ```
 

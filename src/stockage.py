@@ -55,6 +55,8 @@ class RepasCuisine(BaseModel):
     nom: str
     recette: Recette
     par_portion: dict[str, float]
+    # Portions mangées par la personne (1 pour les entrées d'avant ce champ).
+    portions_mangees: float = Field(default=1, gt=0)
     incomplets: list[str] = []
     non_comptes: list[str] = []
     fiable: bool

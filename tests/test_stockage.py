@@ -85,6 +85,21 @@ def test_elements_invalides_ignores_un_par_un():
     assert [r.id for r in donnees.repas] == ["c"]
 
 
+def test_portions_mangees():
+    brut = {
+        "version": 1,
+        "repas": [
+            REPAS,  # entrée d'avant ce champ : 1 portion
+            {**REPAS, "id": "c2", "portions_mangees": 1.5},
+            {**REPAS, "id": "c3", "portions_mangees": 0},
+            {**REPAS, "id": "c4", "portions_mangees": -1},
+        ],
+    }
+    donnees = charger(json.dumps(brut))
+    assert [(r.id, r.portions_mangees) for r in donnees.repas] == [("c", 1), ("c2", 1.5)]
+    assert charger(donnees.model_dump_json()) == donnees
+
+
 def test_titre():
     assert titre([{"role": "user", "content": "  Une   harira  "}]) == "Une harira"
     long = titre([{"role": "user", "content": "Que faire avec des tomates, des œufs, du riz et un oignon ?"}])

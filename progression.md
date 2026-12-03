@@ -1,9 +1,10 @@
 # Progression : Agent Culinaire
 
-_Dernière mise à jour : 2026-12-03 (Étape 8 validée)_
+_Dernière mise à jour : 2026-12-03 (Étape 9 validée)_
 
 ## État actuel
-- Étape en cours : aucune. **Étape 8 (Modèles LLM supplémentaires) validée le 2026-12-03** : V1 à V5 vérifiés, commit `e90294e` poussé et déployé. `src/llm.py` essaie 11 modèles Gemini et Groq accessibles avec les clés actuelles, dans l'ordre « fiables d'abord » : `gemini-2.5-flash`, `openai/gpt-oss-120b`, `gemini-3.5-flash-lite`, `qwen/qwen3.8-27b`, `gemini-3.1-flash-lite`, puis les Gemini 3.x Flash (3.8, 3.7, 3.6, 3.5, 3-preview) et `openai/gpt-oss-20b`. Un modèle refusé pour quota est sauté pendant le délai annoncé par le fournisseur. Évaluation : 100 % partout, p90 6,15 s (au lieu de 10,14 s), 78,8 % des requêtes en 5 s ou moins.
+- Étape en cours : aucune. **Étape 9 (Historique du suivi nutritionnel) validée le 2026-12-03** en local (V1 à V4), non commitée ni déployée : dans « 🥗 Mon suivi nutritionnel », chaque entrée indique les portions mangées et les valeurs consommées ; la portion se choisit dans « J'ai cuisiné cette recette » (1 par défaut) et se modifie ensuite dans l'entrée ; « 🗑 Supprimer cette entrée ».
+- **Étape 8 (Modèles LLM supplémentaires) validée le 2026-12-03** : V1 à V5 vérifiés, commit `e90294e` poussé et déployé. `src/llm.py` essaie 11 modèles Gemini et Groq accessibles avec les clés actuelles, dans l'ordre « fiables d'abord » : `gemini-2.5-flash`, `openai/gpt-oss-120b`, `gemini-3.5-flash-lite`, `qwen/qwen3.8-27b`, `gemini-3.1-flash-lite`, puis les Gemini 3.x Flash (3.8, 3.7, 3.6, 3.5, 3-preview) et `openai/gpt-oss-20b`. Un modèle refusé pour quota est sauté pendant le délai annoncé par le fournisseur. Évaluation : 100 % partout, p90 6,15 s (au lieu de 10,14 s), 78,8 % des requêtes en 5 s ou moins.
 - Étape 7 (Suivi nutritionnel, fonctionnalité secondaire n° 1 de projet.md) validée le 2026-12-03 : critères V1 à V7 vérifiés, tests manuels de l'utilisateur réussis, branche `nutrition` fusionnée dans `main` et déployée. **MVP terminé** (Étape 6 validée le 2026-12-03)
 - Statut : application déployée sur https://agent-culinaire.streamlit.app (Streamlit Community Cloud, code sur https://github.com/OmarBour-lab/Agent-Culinaire, branche `main`). CA1 à CA5 vérifiés sur l'application en ligne, rapport d'évaluation généré (`prompts/rapport_v6.json`). Seul le critère de temps de réponse (90 % en 5 s ou moins) n'est pas atteint.
 - Étape 7 (en local) : bouton « 🍳 J'ai cuisiné cette recette » sous chaque recette de la discussion. Une fenêtre montre les aliments Ciqual retenus (menu à confirmer si c'est ambigu), le tableau par portion (énergie, protéines, glucides, sucres, lipides, fibres, sel), « fiable » ou « approximatif » et la source. « Enregistrer dans mon suivi » ajoute l'entrée à « 🥗 Mon suivi nutritionnel » (page « Mes recettes »), dans le navigateur, avec le même consentement. Depuis une recette enregistrée ou une entrée du suivi, « 💬 Nouvelle conversation avec cette recette » ouvre une discussion qui commence par cette recette (changer un ingrédient, demander une recette proche).
@@ -19,6 +20,7 @@ _Dernière mise à jour : 2026-12-03 (Étape 8 validée)_
 - [x] Étape 6 : Fiabilisation, évaluation et déploiement (validée le 2026-12-03)
 - [x] Étape 7 : Suivi nutritionnel (EF12, CIQUAL) (validée le 2026-12-03)
 - [x] Étape 8 : Modèles LLM supplémentaires (validée le 2026-12-03)
+- [x] Étape 9 : Historique du suivi nutritionnel (EF13, EF15, EF22 : portion consommée, suppression d'une entrée) (validée le 2026-12-03)
 
 ## Décisions prises
 | Date | Décision | Raison | Alternatives écartées |
@@ -125,8 +127,15 @@ _Dernière mise à jour : 2026-12-03 (Étape 8 validée)_
 | 2026-12-03 | Niveau de réflexion des Gemini 3.x Flash : `low` | `none`, `minimal` et `low` donnent le même temps (`3-flash-preview` : 8,5 à 9,3 s) ; `minimal` refusé par 3.8 (400) | `none` |
 | 2026-12-03 | `app.py` affiche le journal de `src.llm` (niveau INFO, avec l'heure) dans les journaux du serveur : « Réponse de <modèle> », échecs, mises de côté | Demande de l'utilisateur : savoir quel modèle a répondu sur l'application en ligne. Seul ce journal est réglé, pour ne pas afficher celui des autres bibliothèques. Le reste du code ignore toujours le modèle | Réglage global (`basicConfig`, trop bavard) ; afficher le modèle dans l'interface |
 | 2026-12-03 | `evaluer.py` : option `--suffixe` (nom du rapport) | Garder `rapport_v6.json` comme référence, le prompt n'ayant pas changé | Écraser le rapport |
+| 2026-12-03 | projet.md, section 3 : ligne « LLM » unique (Gemini et Groq dans un seul ordre de bascule, `src/llm.py`) au lieu de « principal » et « secours » ; noms des modèles dans `src/llm.py` ; variables `GEMINI_MODEL` et `GROQ_MODEL` retirées de la liste | Accord de l'utilisateur : la section 3 était périmée depuis l'Étape 8 | Laisser projet.md inchangé |
+| 2026-12-03 | Étape 9 : champ `portions_mangees` (> 0, 1 par défaut) dans `RepasCuisine` ; `par_portion` reste la valeur d'une portion, les valeurs consommées sont calculées à l'affichage (× portions mangées) | Les entrées déjà enregistrées se relisent sans perte (1 portion) ; changer la portion ne demande aucun recalcul Ciqual | Enregistrer les valeurs consommées ; recalculer à l'affichage |
+| 2026-12-03 | Portions mangées de 0,5 au nombre de portions de la recette, par pas de 0,5 ; réglables à l'enregistrement et dans l'entrée du suivi | On ne peut pas manger plus que ce qui a été cuisiné ; pas assez fin pour un suivi indicatif | Nombre entier seulement ; pas de limite haute |
+| 2026-12-03 | « 🗑 Supprimer cette entrée » sans confirmation | Même comportement que « Supprimer cette recette » | Fenêtre de confirmation |
+| 2026-12-03 | Entrée du suivi avec un `key` (`st.expander`) | Sans lui, l'entrée se refermait à chaque changement de portion (le titre change) | |
+| 2026-12-03 | EF13, EF15 et EF22 (non définis dans le dépôt) interprétés d'après projet.md § 8 point 3 seulement : portion consommée et suppression d'une entrée | Aucune autre définition disponible ; les favoris et la reprise existent depuis l'Étape 5 bis | Ajouter d'autres fonctions « historique » |
 
 ## Écarts par rapport à projet.md
+- Étape 9 : projet.md § 8 point 3 n'a pas de case à cocher (comme le point 1) ; critères V1 à V4 proposés par Claude (projet.md n'en a pas) ; « favoris » déjà couverts par l'Étape 5 bis, rien ajouté.
 - Ajout de `python-dotenv` dans les dépendances, absent de la stack.
 - Le dépôt git a été initialisé à l'Étape 1.
 - Ajout de `tests/test_llm.py` (tests de la bascule), absent de l'arborescence prévue.
@@ -146,9 +155,15 @@ _Dernière mise à jour : 2026-12-03 (Étape 8 validée)_
 - `llm.py` contient une option propre à Gemini (`reasoning_effort`). Elle reste confinée dans la table des fournisseurs, et le reste du code ignore toujours quel modèle répond.
 - Étape 6 : jeu de test passé à 33 cas (3 cas `inj_`). Avertissement médical en haut des pages au lieu de la barre latérale. `requirements.txt` fixé sur les dépendances directes seulement.
 - Étape 7 : `data/correspondances_ciqual.csv` (noms vagues et ingrédients marocains reliés à un équivalent Ciqual) au lieu de `data/ingredients_locaux.csv` avec des valeurs ; `data/poids_unitaires.json` et `outils/convertir_ciqual.py` ajoutés ; Ciqual 2025 au lieu de « environ 3 484 aliments » de la version 2020 (même nombre). La section 8 de projet.md n'a pas de case à cocher pour le point 1.
-- Étape 8 : noms des modèles dans `src/llm.py` et non dans `.env` ; la liste de variables de la section 3 de projet.md (`GEMINI_MODEL`, `GROQ_MODEL`) est donc périmée (projet.md non modifié, en attente de l'accord de l'utilisateur). Gemini n'est plus « principal puis Groq en secours » : les deux fournisseurs sont mêlés dans un seul ordre. Critères de validation V1 à V5 proposés par Claude (projet.md n'en a pas) : V1 pytest ; V2 4 cas réels par modèle ; V3 `evaluer.py` complet (JSON ≥ 95 %, contraintes ≥ 95 %, allergènes 100 %, aucun cas sans réponse) ; V4 bascule réelle et application locale ; V5 application en ligne.
+- Étape 8 : noms des modèles dans `src/llm.py` et non dans `.env` ; la liste de variables de la section 3 de projet.md (`GEMINI_MODEL`, `GROQ_MODEL`) est donc périmée (projet.md non modifié, en attente de l'accord de l'utilisateur) ; section 3 mise à jour le 2026-12-03 avec son accord. Gemini n'est plus « principal puis Groq en secours » : les deux fournisseurs sont mêlés dans un seul ordre. Critères de validation V1 à V5 proposés par Claude (projet.md n'en a pas) : V1 pytest ; V2 4 cas réels par modèle ; V3 `evaluer.py` complet (JSON ≥ 95 %, contraintes ≥ 95 %, allergènes 100 %, aucun cas sans réponse) ; V4 bascule réelle et application locale ; V5 application en ligne.
 
 ## Résultats de vérification
+- **Étape 9** (2026-12-03, local, navigateur intégré, données d'essai injectées puis effacées ; stockage de ce navigateur vide avant et après) :
+  - **V1** : pytest **530/530** (nouveau `test_portions_mangees` : ancienne entrée relue avec 1 portion, 0 et -1 refusés un par un, aller-retour conservé).
+  - **V2** : omelette reprise d'une recette enregistrée, « J'ai cuisiné cette recette » : 178 kcal, 12,8 g de protéines, 14,0 g de lipides par portion ; avec 1,5 portion, entrée « 1,5 portion · 266 kcal », protéines 19,2 g, lipides 21,0 g (= 1,5 ×) ; `portions_mangees: 1.5` dans le `localStorage`, retrouvé après rechargement.
+  - **V3** : entrée passée de 1 à 2 portions (« 2 portions · 400 kcal », tableau doublé) et autre entrée supprimée : après rechargement, modification conservée, entrée supprimée absente. Entrée restée ouverte après le changement (après ajout du `key`), suppression revérifiée ensuite.
+  - **V4** : entrée sans le champ affichée « 1 portion » ; « Pas maintenant » → rien d'écrit ; données existantes avec `consentement: false` : portion changée à l'écran, `localStorage` identique octet pour octet.
+  - Remarque : un serveur Streamlit déjà lancé garde l'ancien `src/stockage.py` en mémoire (erreur `portions_mangees` absente) : il faut le redémarrer.
 - **Étape 8** (2026-12-03, vraies API) :
   - **Étape 7 en ligne** (prochaine action précédente) : conversation d'essai injectée sur https://agent-culinaire.streamlit.app ; « J'ai cuisiné cette recette » : omelette 178 kcal par portion, « fiable », source Anses ; entrée retrouvée dans « 🥗 Mon suivi nutritionnel » après rechargement ; données d'essai effacées ensuite.
   - **V1** : pytest **529/529** (`test_llm.py` : 12 tests, dont l'ordre de bascule, le délai `retryDelay` de Gemini, l'en-tête `retry-after`, 404, délai dépassé, 503 sans mise de côté, retour après la mise de côté).
@@ -248,8 +263,11 @@ _Dernière mise à jour : 2026-12-03 (Étape 8 validée)_
 - Étape 8 : la liste des modèles est figée dans le code ; un modèle retiré par Google ou Groq (404) est sauté, mais il faut modifier `llm.py` pour en ajouter un nouveau.
 - Étape 8 : erreur de français vue une fois en local (« la sel », `gemini-2.5-flash`).
 - Étape 8 : `all_05` (allergie poissons) : tajine de fruits de mer proposé. Le code ne signale que les poissons ; une allergie croisée aux crustacés et mollusques n'est pas prise en compte.
+- Étape 9 : le champ « Portions mangées » affiche « 1,00 » et la saisie se fait avec un point (« 1.5 ») : format du composant Streamlit.
+- Étape 9 : la clé du champ de la fenêtre « J'ai cuisiné » dépend du nom de la recette : deux recettes de même nom dans une discussion partagent la valeur choisie.
 
 ## Prochaine action
+- Commiter l'Étape 9, pousser sur `main` (redéploiement automatique), puis tester en ligne : « J'ai cuisiné » avec 1,5 portion, changement de portion, suppression, rechargement.
 - Facultatif : retirer des secrets Streamlit `GEMINI_MODEL`, `GEMINI_MODEL_SECOURS` et `GROQ_MODEL` (ignorés).
-- Décider avec l'utilisateur de la mise à jour de la section 3 de projet.md (variables d'environnement).
-- Ensuite : Étape 9, historique (portion consommée, suppression d'une entrée), après validation du plan.
+- Facultatif : projet.md sections 5 et 9 parlent encore de « Gemini -> Groq en secours » (accord de l'utilisateur nécessaire).
+- Ensuite : point 4 de la section 8 de projet.md, Bilans (EF16, EF17), après validation du plan.

@@ -49,9 +49,9 @@ def nombre_fr(valeur: float, decimales: int) -> str:
     return f"{valeur:.{decimales}f}".replace(".", ",")
 
 
-def tableau_nutrition(par_portion: dict[str, float], incomplets: list[str]) -> str:
-    """Tableau Markdown par portion ; « au moins » quand une teneur manque dans Ciqual."""
-    lignes = ["| Par portion | |", "|---|---|"]
+def tableau_nutrition(par_portion: dict[str, float], incomplets: list[str], entete: str = "Par portion") -> str:
+    """Tableau Markdown (par portion par défaut) ; « au moins » quand une teneur manque dans Ciqual."""
+    lignes = [f"| {entete} | |", "|---|---|"]
     for cle, libelle_nutriment in nutrition.NUTRIMENTS.items():
         if cle in par_portion:
             valeur = nombre_fr(par_portion[cle], 0 if cle == "kcal" else 2 if cle == "sel" else 1)
@@ -96,9 +96,14 @@ def cuisiner(recette: Recette) -> None:
         f"Source : {nutrition.SOURCE}. Ingrédients comptés crus, sans les pertes à la cuisson ; "
         "poids des pièces et des cuillères estimés. Cet outil ne remplace pas un avis médical ou diététique."
     )
+    mangees = st.number_input(
+        "Portions mangées", min_value=0.5, max_value=float(recette.portions), value=1.0, step=0.5,
+        key=f"mangees_{recette.nom}",
+    )
     if st.button("Enregistrer dans mon suivi", type="primary"):
         st.session_state.donnees.repas.insert(0, stockage.RepasCuisine(
-            id=uuid4().hex, date=date.today().isoformat(), nom=recette.nom, recette=recette, **bilan.model_dump(),
+            id=uuid4().hex, date=date.today().isoformat(), nom=recette.nom, recette=recette,
+            portions_mangees=mangees, **bilan.model_dump(),
         ))
         st.rerun()
 
@@ -366,6 +371,16 @@ def voir_recette(identifiant: str) -> None:
         st.rerun()
 
 
+def changer_portions(identifiant: str) -> None:
+    repas = next(r for r in st.session_state.donnees.repas if r.id == identifiant)
+    repas.portions_mangees = st.session_state[f"mangees_{identifiant}"]
+
+
+def supprimer_repas(identifiant: str) -> None:
+    etat = st.session_state
+    etat.donnees.repas = [r for r in etat.donnees.repas if r.id != identifiant]
+
+
 def mes_recettes() -> None:
     st.title("📖 Mes recettes")
     recettes = st.session_state.donnees.recettes
@@ -379,16 +394,26 @@ def mes_recettes() -> None:
     if repas:
         st.header("🥗 Mon suivi nutritionnel")
         for r in repas:
+            # Valeurs consommées : valeurs par portion figées à l'enregistrement x portions mangées.
+            consomme = {cle: valeur * r.portions_mangees for cle, valeur in r.par_portion.items()}
+            portions = f"{quantite_fr(r.portions_mangees)} portion{'s' if r.portions_mangees >= 2 else ''}"
             with st.expander(
-                f"{date_fr(r.date)} · {r.nom} · {'au moins ' if 'kcal' in r.incomplets else ''}"
-                f"{nombre_fr(r.par_portion.get('kcal', 0), 0)} kcal par portion"
-                + ("" if r.fiable else " (approximatif)")
+                f"{date_fr(r.date)} · {r.nom} · {portions} · {'au moins ' if 'kcal' in r.incomplets else ''}"
+                f"{nombre_fr(consomme.get('kcal', 0), 0)} kcal"
+                + ("" if r.fiable else " (approximatif)"),
+                key=f"suivi_{r.id}",  # reste ouverte quand le titre change avec la portion
             ):
-                st.markdown(tableau_nutrition(r.par_portion, r.incomplets))
+                st.markdown(tableau_nutrition(consomme, r.incomplets, f"Pour {portions}"))
                 if r.non_comptes:
                     st.caption("Non comptés : " + ", ".join(r.non_comptes))
+                st.number_input(
+                    "Portions mangées", min_value=0.5, max_value=float(r.recette.portions),
+                    value=float(r.portions_mangees), step=0.5, key=f"mangees_{r.id}",
+                    on_change=changer_portions, args=(r.id,),
+                )
                 if st.button("💬 Nouvelle conversation avec cette recette", key=f"reprendre_{r.id}"):
                     reprendre(r.recette)
+                st.button("🗑 Supprimer cette entrée", key=f"supprimer_repas_{r.id}", on_click=supprimer_repas, args=(r.id,))
         st.caption(f"Source : {nutrition.SOURCE}.")
 
 
