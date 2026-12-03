@@ -1,11 +1,10 @@
-"""Tests de la détection déterministe des allergènes et du stockage du profil, sans appel réseau."""
+"""Tests de la détection déterministe des allergènes, sans appel réseau."""
 
 import json
 from pathlib import Path
 
 import pytest
 
-from src import db
 from src.allergenes import LIBELLES, detecter, nettoyer_autres, normaliser
 from src.schemas import Recette
 
@@ -103,21 +102,6 @@ def test_seules_les_allergies_declarees_sont_signalees():
 def test_normaliser():
     assert normaliser("Crème Fraîche") == normaliser("creme fraiche")
     assert normaliser("Œufs") == normaliser("oeuf")
-
-
-@pytest.fixture
-def base(tmp_path, monkeypatch):
-    monkeypatch.setattr(db, "CHEMIN", tmp_path / "test.db")
-
-
-def test_profil_enregistre_relu_puis_supprime(base):
-    assert db.charger_allergies() is None
-    db.enregistrer_allergies(["lait", "arachide"])
-    assert db.charger_allergies() == ["lait", "arachide"]
-    db.enregistrer_allergies([])  # le profil existe toujours, sans allergie
-    assert db.charger_allergies() == []
-    db.supprimer_profil()
-    assert db.charger_allergies() is None
 
 
 @pytest.mark.parametrize(

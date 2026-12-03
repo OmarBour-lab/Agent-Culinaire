@@ -37,11 +37,11 @@ Public visé : les personnes qui manquent d'idées ou de temps pour cuisiner et 
 | Élément | Choix |
 |---|---|
 | Langage | Python 3.11+ |
-| Interface | Streamlit (`st.chat_message`, `st.chat_input`, barre latérale) |
+| Interface | Streamlit (`st.chat_message`, `st.chat_input`, barre latérale des conversations, pages « Mes préférences » et « Mes recettes ») |
 | Client LLM | Bibliothèque `openai` (format compatible OpenAI pour tous les fournisseurs) |
 | LLM principal | Google Gemini, modèle **Flash** de l'offre gratuite (Google AI Studio) |
 | LLM de secours | Groq (modèle ouvert gratuit, ex. Llama ou Qwen) |
-| Base de données | SQLite (profil, historique) |
+| Stockage | `localStorage` du navigateur (profil, conversations, recettes enregistrées), voir Étape 5 bis |
 | Validation des données | `pydantic` |
 | Tests | `pytest` et un script d'évaluation maison |
 | Hébergement | Streamlit Community Cloud (gratuit) |
@@ -105,11 +105,11 @@ agent-culinaire/
 ├── src/
 │   ├── llm.py              # Client LLM : Gemini -> Groq en secours (-> Ollama plus tard)
 │   ├── prompts.py          # System prompt et gabarits (versionnés)
-│   ├── schemas.py          # Modèles pydantic : Recette, Ingredient, Profil
+│   ├── schemas.py          # Modèles pydantic : Recette, Ingredient, ListeRecettes, TexteLibre
 │   ├── recettes.py         # Génération et parsing des recettes
 │   ├── allergenes.py       # Détection déterministe des allergènes
 │   ├── securite.py         # Règles fixes de sécurité alimentaire (secondaire)
-│   ├── db.py               # SQLite
+│   ├── stockage.py         # Profil, conversations et recettes dans le navigateur (localStorage)
 │   └── nutrition.py        # Calcul CIQUAL (secondaire)
 ├── data/
 │   ├── allergenes.json
@@ -189,7 +189,7 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 **Validé quand** : les cas « recette par nom » et « à partir d'ingrédients » du jeu de test donnent un JSON valide.
 
 ### Étape 4 : Contraintes et substitutions
-- [x] Barre latérale : temps disponible, niveau, matériel, régime (aucun, végétarien, végan, halal, sans gluten…), budget approximatif
+- [x] Page « Mes préférences » (barre latérale jusqu'à l'Étape 5 bis) : temps disponible, niveau, matériel, régime (aucun, végétarien, végan, halal, sans gluten…), budget approximatif
 - [x] Injection des contraintes dans le prompt (EF5)
 - [x] Substitution d'un ingrédient avec mise à jour de la recette (EF6)
 
@@ -202,6 +202,17 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 - [x] `tests/test_allergenes.py` : tests unitaires (synonymes, accents, pluriels, ingrédients composés)
 
 **Validé quand** : 100 % des allergènes du jeu de test sont détectés (CA5).
+
+### Étape 5 bis : Profil, conversations et recettes enregistrés (dans le navigateur)
+Tout est stocké dans le navigateur de chaque personne (`localStorage`), **après une case de consentement explicite** : propre à chacun, conservé d'une visite à l'autre, sans compte ni donnée personnelle sur le serveur, et non effacé par les redémarrages de l'hébergeur. Ce stockage remplace SQLite côté serveur (`db.py`).
+- [x] Profil complet enregistré et rechargé à la visite suivante : contraintes (temps, niveau, matériel, régime, budget) et allergies
+- [x] Conversations enregistrées : liste des conversations passées, reprise d'une conversation là où elle s'était arrêtée, nouvelle conversation, suppression
+- [x] Recettes enregistrées : bouton « Enregistrer cette recette », liste des recettes, réaffichage complet (avec les alertes d'allergènes recalculées), suppression
+- [x] Bouton « Supprimer toutes mes données »
+
+**Validé quand** : après fermeture du navigateur et retour plus tard, le profil, les conversations (reprises) et les recettes enregistrées sont retrouvés ; un autre navigateur a ses propres données ; la suppression efface tout.
+
+**Limites assumées** : pas de synchronisation entre appareils, et vider les données du navigateur efface tout. Des comptes avec une base en ligne pourront venir après le MVP.
 
 ### Étape 6 : Fiabilisation, évaluation et déploiement
 - [ ] `tests/evaluer.py` : exécute les 30 cas et produit un rapport (JSON valide en %, contraintes respectées en %, allergènes détectés en %, temps de réponse moyen et 90e centile)
@@ -231,13 +242,13 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 
 ## 8. Fonctionnalités secondaires (après le MVP, dans cet ordre)
 
-1. **Suivi nutritionnel (EF12)** : bouton « J'ai cuisiné cette recette », correspondance des ingrédients avec CIQUAL (recherche floue sur les noms français, confirmation si le résultat est ambigu), calcul des calories, glucides, sucres, protéines, lipides, fibres et sel par portion, enregistrement en SQLite. Mentionner le niveau de confiance si un ingrédient n'est pas trouvé.
-2. **Historique et favoris (EF13, EF15, EF22)** : ajustement de la portion consommée, suppression d'une entrée, recettes favorites.
+1. **Suivi nutritionnel (EF12)** : bouton « J'ai cuisiné cette recette », correspondance des ingrédients avec CIQUAL (recherche floue sur les noms français, confirmation si le résultat est ambigu), calcul des calories, glucides, sucres, protéines, lipides, fibres et sel par portion, enregistrement dans le navigateur (comme à l'Étape 5 bis). Mentionner le niveau de confiance si un ingrédient n'est pas trouvé.
+2. **Historique et favoris (EF13, EF15, EF22)** : ajustement de la portion consommée, suppression d'une entrée. Les recettes enregistrées et la reprise des conversations sont faites à l'Étape 5 bis.
 3. **Bilans (EF16, EF17)** : bilan journalier et hebdomadaire avec un graphique, objectif calorique.
 4. **Carences (EF18-EF20)** : moyenne sur 7 jours comparée aux références ANSES pour 4 à 5 nutriments, puis injection dans le prompt (« privilégier des recettes riches en fer ») avec une explication pour l'utilisateur.
 5. **Sécurité alimentaire (EF10)** : règles fixes dans `securite.py` (volaille bien cuite, œufs crus, conservation des restes) qui ajoutent un avertissement.
 6. **Anti-gaspillage (EF7)** : l'utilisateur signale les ingrédients proches de la péremption, et l'agent les met en priorité.
-7. **Données personnelles (EF23)** : export JSON et suppression complète des données.
+7. **Données personnelles (EF23)** : export JSON (la suppression complète est faite à l'Étape 5 bis).
 8. **Modèle local (en dernier)** : Ollama avec `qwen3:4b` (mode « thinking » désactivé) ou `gemma3:4b` en alternative.
    - Machine cible : RTX A500 Laptop (4 Go de VRAM), i7-1360P. Un modèle de 4B en Q4 (environ 2,5 à 3 Go) tient entièrement dans le GPU, ce qui n'est pas le cas des modèles plus gros.
    - Interrupteur « Mode confidentiel (local) » dans l'interface. Il suffit d'ajouter `http://localhost:11434/v1` dans `llm.py`.
@@ -256,7 +267,7 @@ Pour une recherche à partir d'ingrédients, le LLM renvoie `{"recettes": [ ... 
 | Allergène non détecté | Détection par le code, double vérification, tests unitaires, avertissement |
 | Quota ou panne de l'API | Bascule Gemini -> Groq, message d'erreur clair |
 | Injection de prompt | Séparation des instructions, sorties limitées au schéma JSON |
-| Données de santé | Consentement explicite, données anonymes dans les prompts, stockage local SQLite |
+| Données de santé | Consentement explicite, données anonymes dans les prompts, stockage dans le navigateur de la personne (Étape 5 bis) |
 | Périmètre trop ambitieux | MVP strict (section 6), secondaires dans l'ordre (section 8) |
 
 ---
