@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import streamlit as st
 
-from src import stockage
+from src import nutrition, stockage
 from src.allergenes import LIBELLES, detecter, libelle, nettoyer_autres
 from src.llm import LLMIndisponible
 from src.prompts import prompt_systeme
@@ -32,6 +32,65 @@ def enregistrer_recette(recette: Recette) -> None:
     st.session_state.donnees.recettes.insert(
         0, stockage.RecetteEnregistree(id=uuid4().hex, date=date.today().isoformat(), recette=recette)
     )
+
+
+def nombre_fr(valeur: float, decimales: int) -> str:
+    """« 12,8 » plutôt que « 12.8 »."""
+    return f"{valeur:.{decimales}f}".replace(".", ",")
+
+
+def tableau_nutrition(par_portion: dict[str, float], incomplets: list[str]) -> str:
+    """Tableau Markdown par portion ; « au moins » quand une teneur manque dans Ciqual."""
+    lignes = ["| Par portion | |", "|---|---|"]
+    for cle, libelle_nutriment in nutrition.NUTRIMENTS.items():
+        if cle in par_portion:
+            valeur = nombre_fr(par_portion[cle], 0 if cle == "kcal" else 2 if cle == "sel" else 1)
+            lignes.append(f"| {libelle_nutriment} | {'au moins ' if cle in incomplets else ''}{valeur} |")
+    return "\n".join(lignes)
+
+
+@st.dialog("J'ai cuisiné cette recette", width="large")
+def cuisiner(recette: Recette) -> None:
+    """Calcul par le code (Ciqual), après confirmation des correspondances ambiguës (EF12)."""
+    st.markdown(f"**{recette.nom}** · {recette.portions} portions")
+    st.caption("Aliments de la table Ciqual retenus pour le calcul. Vérifiez ceux qui sont à confirmer.")
+    codes = []
+    for n, ingredient in enumerate(recette.ingredients):
+        grammes = nutrition.en_grammes(ingredient)
+        aliments, sur = nutrition.correspondance(ingredient.nom)
+        poids = "poids inconnu" if grammes is None else f"{nombre_fr(grammes, 0 if grammes >= 10 else 1)} g"
+        if grammes is None or not aliments:
+            st.markdown(f"- {ingredient.nom} ({poids}) : **non compté**")
+            codes.append(None)
+        elif sur:
+            st.markdown(f"- {ingredient.nom} ({poids}) → {aliments[0].nom}")
+            codes.append(aliments[0].code)
+        else:
+            codes.append(st.selectbox(
+                f"{ingredient.nom} ({poids}) : à confirmer",
+                [a.code for a in aliments] + [None],
+                format_func=lambda code: nutrition.table()[code].nom if code else "Ne pas compter",
+                key=f"ciqual_{recette.nom}_{n}",
+            ))
+    bilan = nutrition.calculer(recette, codes)
+    st.markdown(tableau_nutrition(bilan.par_portion, bilan.incomplets))
+    if bilan.fiable:
+        st.success("Calcul fiable : tous les ingrédients importants sont comptés.")
+    else:
+        st.warning("Calcul approximatif : des ingrédients importants ne sont pas comptés.")
+    if bilan.non_comptes:
+        st.caption("Non comptés : " + ", ".join(bilan.non_comptes))
+    if bilan.incomplets:
+        st.caption("« au moins » : teneur inconnue dans Ciqual pour un ingrédient.")
+    st.caption(
+        f"Source : {nutrition.SOURCE}. Ingrédients comptés crus, sans les pertes à la cuisson ; "
+        "poids des pièces et des cuillères estimés. Cet outil ne remplace pas un avis médical ou diététique."
+    )
+    if st.button("Enregistrer dans mon suivi", type="primary"):
+        st.session_state.donnees.repas.insert(0, stockage.RepasCuisine(
+            id=uuid4().hex, date=date.today().isoformat(), nom=recette.nom, recette=recette, **bilan.model_dump(),
+        ))
+        st.rerun()
 
 
 def afficher_recette(recette: Recette, allergies: list[str], cle: str | None = None) -> None:
@@ -67,10 +126,13 @@ def afficher_recette(recette: Recette, allergies: list[str], cle: str | None = N
     # Bouton seulement dans la discussion (pas pour une recette déjà enregistrée qu'on relit).
     if cle is not None:
         deja = any(r.recette == recette for r in st.session_state.donnees.recettes)
-        st.button(
+        gauche, droite = st.columns(2)
+        gauche.button(
             "✅ Recette enregistrée" if deja else "💾 Enregistrer cette recette",
             key=cle, disabled=deja, on_click=enregistrer_recette, args=(recette,),
         )
+        if droite.button("🍳 J'ai cuisiné cette recette", key=f"cuisine_{cle}"):
+            cuisiner(recette)
 
 
 def afficher(reponse, allergies: list[str], cle: str) -> None:
@@ -263,8 +325,22 @@ def preferences() -> None:
         "Sans cette case, elles servent seulement pendant cette visite."
     )
     with st.popover("Supprimer toutes mes données"):
-        st.warning("Profil, conversations et recettes enregistrées seront effacés de ce navigateur.")
+        st.warning("Profil, conversations, recettes enregistrées et suivi nutritionnel seront effacés de ce navigateur.")
         st.button("Oui, tout supprimer", on_click=tout_supprimer, type="primary")
+
+
+def reprendre(recette: Recette) -> None:
+    """Nouvelle conversation qui commence par cette recette : le modèle la reçoit dans l'historique,
+    on peut donc demander un changement d'ingrédient ou une recette proche."""
+    etat = st.session_state
+    etat.messages = [
+        # Message court : il sert aussi de titre à la conversation (40 caractères).
+        {"role": "user", "content": f"Reprise : {recette.nom}"},
+        {"role": "assistant", "content": recette.model_dump_json()},
+    ]
+    # Enregistrée dans la liste seulement à la première question, comme une nouvelle conversation.
+    etat.conversation_id = None
+    st.switch_page(page_discussion)
 
 
 @st.dialog("Recette enregistrée", width="large")
@@ -273,6 +349,8 @@ def voir_recette(identifiant: str) -> None:
     enregistree = next(r for r in etat.donnees.recettes if r.id == identifiant)
     # Alertes recalculées avec les allergies actuelles.
     afficher_recette(enregistree.recette, allergies_actives(etat.donnees.profil))
+    if st.button("💬 Nouvelle conversation avec cette recette", type="primary"):
+        reprendre(enregistree.recette)
     if st.button("🗑 Supprimer cette recette"):
         etat.donnees.recettes = [r for r in etat.donnees.recettes if r.id != identifiant]
         st.rerun()
@@ -286,6 +364,22 @@ def mes_recettes() -> None:
     for r in recettes:
         if st.button(f"{r.recette.nom} · {date_fr(r.date)}", key=f"voir_{r.id}", use_container_width=True):
             voir_recette(r.id)
+
+    repas = st.session_state.donnees.repas
+    if repas:
+        st.header("🥗 Mon suivi nutritionnel")
+        for r in repas:
+            with st.expander(
+                f"{date_fr(r.date)} · {r.nom} · {'au moins ' if 'kcal' in r.incomplets else ''}"
+                f"{nombre_fr(r.par_portion.get('kcal', 0), 0)} kcal par portion"
+                + ("" if r.fiable else " (approximatif)")
+            ):
+                st.markdown(tableau_nutrition(r.par_portion, r.incomplets))
+                if r.non_comptes:
+                    st.caption("Non comptés : " + ", ".join(r.non_comptes))
+                if st.button("💬 Nouvelle conversation avec cette recette", key=f"reprendre_{r.id}"):
+                    reprendre(r.recette)
+        st.caption(f"Source : {nutrition.SOURCE}.")
 
 
 def consentement_repondu() -> None:

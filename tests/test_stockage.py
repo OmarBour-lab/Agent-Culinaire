@@ -18,6 +18,12 @@ RECETTE = {
 }
 
 
+REPAS = {
+    "id": "c", "date": "2026-12-03", "nom": "Omelette", "recette": RECETTE, "par_portion": {"kcal": 177.6, "sel": 0.56},
+    "incomplets": [], "non_comptes": ["sel"], "fiable": True,
+}
+
+
 def conversation(identifiant: str, reponse: str) -> dict:
     return {
         "id": identifiant,
@@ -33,6 +39,7 @@ def test_aller_retour_complet():
         profil=Profil(temps=30, regime="vegan", budget=60, declarer=True, allergies=["lait"], autres_allergies="kiwi"),
         conversations=[conversation("a", json.dumps(RECETTE))],
         recettes=[{"id": "r", "date": "2026-12-02", "recette": RECETTE}],
+        repas=[REPAS],
     )
     assert charger(donnees.model_dump_json()) == donnees
 
@@ -64,11 +71,18 @@ def test_elements_invalides_ignores_un_par_un():
             {"id": "r1", "date": "2026-12-02", "recette": RECETTE},
             {"id": "r2", "date": "2026-12-02", "recette": {**RECETTE, "portions": 0}},
         ],
+        "repas": [
+            REPAS,
+            {**REPAS, "id": "c2", "par_portion": {"kcal": "beaucoup"}},
+            {**REPAS, "id": "c3", "recette": {**RECETTE, "portions": 0}},  # recette invalide
+            {"id": "c4"},
+        ],
     }
     donnees = charger(json.dumps(brut))
     assert donnees.profil == Profil()
     assert [c.id for c in donnees.conversations] == ["bonne"]
     assert [r.id for r in donnees.recettes] == ["r1"]
+    assert [r.id for r in donnees.repas] == ["c"]
 
 
 def test_titre():

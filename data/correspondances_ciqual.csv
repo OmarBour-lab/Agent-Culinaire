@@ -1,0 +1,70 @@
+nom,code,remarque
+huile,17001,huile végétale (aliment moyen)
+huile d'olive,17270,
+huile d'argan,17900,
+beurre,16400,beurre doux
+beurre fondu,16400,
+crème,19417,crème fluide 30 %
+crème liquide,19417,
+crème fraîche,19410,crème épaisse 30 %
+crème fraîche entière,19410,
+crème fraîche épaisse,19410,
+sel,11058,
+poivre,11015,
+sucre,31016,
+sucre en poudre,31016,
+sucre semoule,31016,
+sucre glace,31016,même composition que le sucre blanc
+farine,9436,farine de blé T55
+farine de blé,9436,
+oeuf,22000,
+citron,13009,chair sans peau
+tomate,20385,tomate (aliment moyen)
+tomate mûre,20385,
+tomates concassées,20137,tomates pelées en conserve
+coulis de tomate,20260,
+concentré de tomate,20068,
+eau,18066,
+coriandre,11094,coriandre fraîche (la plus courante en cuisine)
+coriandre fraîche,11094,
+persil frais,11014,
+persil plat,11014,
+fines herbes,11080,herbes aromatiques fraîches (aliment moyen)
+herbes fraîches,11080,
+céleri,20023,céleri branche
+champignon,20056,champignon de Paris
+lentille,20359,lentilles sèches (aliment moyen)
+pois chiche en conserve,20532,
+pâtes,9810,pâtes sèches
+plaque de lasagne,9810,pâtes sèches
+vermicelle,9810,pâtes sèches (pas de vermicelle de blé dans Ciqual)
+semoule fine,9610,semoule de blé dur
+pain rassis,7001,pain blanc
+yaourt nature,19593,
+fromage râpé,12775,
+chocolat noir,31085,chocolat noir à pâtisser
+chocolat noir pâtissier,31085,
+thon en boîte,26039,thon au naturel
+thon en conserve,26039,thon au naturel
+viande hachée,6254,boeuf haché 15 % cru
+viande hachée de bœuf,6254,boeuf haché 15 % cru
+filet de bœuf,6116,
+agneau,21504,épaule (viande à mijoter)
+agneau désossé,21504,épaule (viande à mijoter)
+poulet,36016,viande et peau
+poulet entier,36016,viande et peau
+cuisse de poulet,36002,viande et peau
+olive,13184,olive (aliment moyen)
+olive verte dénoyautée,13033,
+fécule de maïs,9510,
+gingembre en poudre,11006,
+graine de tournesol,15011,
+noix de cajou,15054,grillée sans sel ajouté
+potiron ou citrouille,20044,
+semoule de couscous,9681,ingrédient marocain
+graine de couscous,9681,ingrédient marocain
+smen,16401,ingrédient marocain : beurre clarifié fermenté (équivalent : beurre concentré)
+lben,19593,ingrédient marocain : lait fermenté (équivalent : yaourt ou lait fermenté nature)
+raïb,19593,ingrédient marocain : lait caillé (équivalent : yaourt ou lait fermenté nature)
+ras el hanout,11056,ingrédient marocain : mélange d'épices (équivalent : quatre épices)
+harissa,11112,

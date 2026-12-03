@@ -47,6 +47,19 @@ class RecetteEnregistree(BaseModel):
     recette: Recette
 
 
+class RepasCuisine(BaseModel):
+    """Entrée du suivi nutritionnel : valeurs par portion calculées par src/nutrition.py au moment du clic.
+    La recette est gardée pour pouvoir reprendre une conversation à partir d'elle."""
+    id: str
+    date: str
+    nom: str
+    recette: Recette
+    par_portion: dict[str, float]
+    incomplets: list[str] = []
+    non_comptes: list[str] = []
+    fiable: bool
+
+
 class Donnees(BaseModel):
     version: Literal[1] = 1
     # Seul un « oui » enregistré compte : des données sans ce champ ou retirées valent « non ».
@@ -54,6 +67,7 @@ class Donnees(BaseModel):
     profil: Profil = Profil()
     conversations: list[Conversation] = []
     recettes: list[RecetteEnregistree] = []
+    repas: list[RepasCuisine] = []
 
 
 def _valides(modele: type[BaseModel], elements) -> list:
@@ -95,6 +109,7 @@ def charger(texte: str) -> Donnees:
         profil=profil,
         conversations=[c for c in _valides(Conversation, brut.get("conversations")) if _reponses_valides(c)],
         recettes=_valides(RecetteEnregistree, brut.get("recettes")),
+        repas=_valides(RepasCuisine, brut.get("repas")),
     )
 
 
