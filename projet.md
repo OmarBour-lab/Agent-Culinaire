@@ -219,7 +219,7 @@ Tout est stocké dans le navigateur de chaque personne (`localStorage`), **aprè
 - [x] Prompts versionnés dans `prompts/` avec leur score
 - [x] Avertissement « ne remplace pas un avis médical » visible
 - [x] Protection simple contre l'injection de prompt (instructions système séparées, entrée utilisateur jamais traitée comme une consigne système)
-- [ ] Déploiement sur Streamlit Community Cloud (clés dans les *secrets*)
+- [x] Déploiement sur Streamlit Community Cloud (clés dans les *secrets*)
 
 **Validé quand** : l'application déployée passe les scénarios CA1 à CA5 et le rapport d'évaluation est généré.
 

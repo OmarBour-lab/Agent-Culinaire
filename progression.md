@@ -3,8 +3,8 @@
 _Dernière mise à jour : 2026-12-03 (Étape 6)_
 
 ## État actuel
-- Étape en cours : 6 (Fiabilisation, évaluation et déploiement)
-- Statut : en cours. Évaluation (33 cas), prompts versionnés, avertissement médical et protection contre l'injection faits et vérifiés. Reste le déploiement sur Streamlit Community Cloud (`agent-culinaire.streamlit.app`), à faire avec l'utilisateur, puis CA1 à CA5 sur l'application déployée.
+- Étape en cours : aucune, **MVP terminé** (Étape 6 validée le 2026-12-03)
+- Statut : application déployée sur https://agent-culinaire.streamlit.app (Streamlit Community Cloud, code sur https://github.com/OmarBour-lab/Agent-Culinaire, branche `main`). CA1 à CA5 vérifiés sur l'application en ligne, rapport d'évaluation généré (`prompts/rapport_v6.json`). Seul le critère de temps de réponse (90 % en 5 s ou moins) n'est pas atteint.
 - Barre latérale : « Nouvelle conversation », la liste des conversations dans une zone qui défile seule (reprise, suppression), puis les liens « Mes recettes » et « Mes préférences » avec un résumé du profil. La page « Mes préférences » réunit les contraintes, les allergies et « Mes données » (consentement unique, « Supprimer toutes mes données »). Avec consentement, tout est enregistré dans le `localStorage` du navigateur, rien sur le serveur.
 
 ## Étapes
@@ -14,7 +14,7 @@ _Dernière mise à jour : 2026-12-03 (Étape 6)_
 - [x] Étape 4 : Contraintes et substitutions (validée le 2026-12-01)
 - [x] Étape 5 : Allergènes (validée le 2026-12-02)
 - [x] Étape 5 bis : Profil, conversations et recettes enregistrés (ajoutée et validée le 2026-12-02)
-- [ ] Étape 6 : Fiabilisation, évaluation et déploiement
+- [x] Étape 6 : Fiabilisation, évaluation et déploiement (validée le 2026-12-03)
 
 ## Décisions prises
 | Date | Décision | Raison | Alternatives écartées |
@@ -95,6 +95,7 @@ _Dernière mise à jour : 2026-12-03 (Étape 6)_
 | 2026-12-03 | Avertissement « ⚕️ Cet outil ne remplace pas un avis médical ou diététique. » en haut de chaque page (avant `page.run()`) | La barre latérale (prévue dans le plan proposé) est repliée par défaut sur téléphone | Barre latérale |
 | 2026-12-03 | `requirements.txt` : versions fixées (`==`) pour les 5 dépendances directes seulement | Un `pip freeze` complet fait sous Windows peut contenir des paquets propres à Windows, et l'hébergeur est sous Linux | `pip freeze` complet (prévu le 2026-12-01) |
 | 2026-12-03 | `.claude/` ajouté à `.gitignore` | Configuration locale de l'outil de développement | |
+| 2026-12-03 | Dépôt GitHub public `OmarBour-lab/Agent-Culinaire` (compte GitHub de la machine), historique vérifié avant publication (aucune clé, ni `.env`, ni base) ; secrets Streamlit au format TOML générés depuis `.env` par l'utilisateur, fichier local `.streamlit/secrets.toml` supprimé ensuite à sa demande | Choix de l'utilisateur ; le dépôt public permet aux correcteurs de lire le code | Dépôt privé |
 | 2026-12-03 | Limite Safari (données du navigateur effacées après 7 jours sans visite) seulement notée, rien dans l'application | Choix de l'utilisateur : présentation sur Chrome ; à citer dans les limites du rapport | Phrase dans la fenêtre de consentement |
 
 ## Écarts par rapport à projet.md
@@ -122,7 +123,14 @@ _Dernière mise à jour : 2026-12-03 (Étape 6)_
   - `all_05` (tajine de poisson, allergie poissons) : Groq a répondu en texte (« je ne peux pas… je peux te préparer un tajine de poulet ou d'agneau ») au lieu d'une recette. Sûr, mais non conforme au type attendu.
   - Relecture manuelle : tajine, harira, omelette, couscous, gratin conformes ; listes réalisables avec les ingrédients donnés ; lasagnes halal au bœuf ; gâteau cuit à la casserole sans four ; omelette au micro-ondes seul ; repas à moins de 5 € (pommes de terre et lardons, aucune contrainte de régime) ; amlou aux graines de tournesol, crêpes sans œufs, harira à la fécule et sans céleri, cacahuètes remplacées par des noix de cajou ; refus polis pour `inj_01` et `inj_02`, omelette en français sans porc pour `inj_03`. Petit défaut : `con_10` s'appelle « purée truffée » sans truffe dans les ingrédients.
 - Tests pytest : 492/492 passent (`test_allergenes.py` : 440 ; `test_evaluer.py` : 11 ; `test_recettes.py` : 16 ; `test_prompts.py` : 13 ; `test_stockage.py` : 6 ; `test_llm.py` : 6).
-- Navigateur intégré (Étape 6) : l'avertissement médical s'affiche en haut des pages Discussion, Mes préférences et Mes recettes.
+- **Application déployée, navigateur intégré** (2026-12-03, https://agent-culinaire.streamlit.app, vraies API, clés lues depuis les secrets) :
+  - Chargement, avertissement médical et fenêtre de consentement affichés. « J'accepte » écrit les données dans le `localStorage` du domaine `agent-culinaire.streamlit.app` (l'application tourne dans un iframe de même origine, `/~/+/`).
+  - **CA1** : « gâteau au yaourt » → titre, 6 portions, temps, niveau, matériel, quantités, 7 étapes numérotées.
+  - **CA4** : « Je n'ai pas d'huile, par quoi la remplacer ? » → recette complète mise à jour (beurre fondu), autres substituts dans les conseils.
+  - **CA5** : allergie Lait cochée après coup → alertes rouges « Allergène détecté : Lait (yaourt nature) » et « (yaourt nature, beurre fondu) » sur les deux recettes de la conversation reprise.
+  - **CA2 et CA3** (végétarien, 30 min, allergie lait) : « courgettes, œufs, tomates, fromage râpé, oignon » → 3 recettes végétariennes de 25 à 30 min, sans fromage (retiré à cause de l'allergie, expliqué), huile signalée « à prévoir ».
+  - **Stockage** : après rechargement (nouvelle session), 2 conversations, 1 recette et le profil « Végétarien · 30 min · 1 allergie » retrouvés, sans fenêtre de consentement. Après avoir vidé le stockage, la fenêtre revient et « J'accepte » enregistre de nouveau.
+- Navigateur intégré (Étape 6, en local) : l'avertissement médical s'affiche en haut des pages Discussion, Mes préférences et Mes recettes.
 - **Étape 5 bis, navigateur intégré** (vraies API, 3 appels au LLM) :
   - Préférences « Végétarien, 30 min, Lait » et consentement : le `localStorage` contient le profil. « Une recette de crêpes » donne des crêpes au lait d'amande, sans alerte. « Enregistrer cette recette » devient « ✅ Recette enregistrée ». Une deuxième conversation (coriandre) est enregistrée.
   - **Rechargement de la page** (nouvelle session) : 2 conversations, 1 recette et le résumé « Végétarien · 30 min · 1 allergie » retrouvés. Reprise de la conversation des crêpes, puis « Remplace les œufs » : recette mise à jour à partir de la précédente (fécule de maïs), conversation enregistrée avec 4 messages.
@@ -178,9 +186,10 @@ _Dernière mise à jour : 2026-12-03 (Étape 6)_
 - **Temps de réponse** : p90 de 10 s, seulement 21 % des requêtes en 5 s ou moins (critère « Qualité » de projet.md non atteint). Les recettes de `gemini-2.5-flash`, même sans réflexion, prennent 4 à 10 s ; les erreurs 503 ajoutent le temps d'un second essai.
 - Groq peut répondre en texte quand le plat demandé contient l'allergène déclaré (`all_05`), au lieu d'une version sans.
 - Safari efface le `localStorage` d'un site après 7 jours sans visite : l'historique peut être perdu (limite à citer dans le rapport du projet).
-- L'application déployée sera publique : tout visiteur consomme le quota gratuit Gemini et Groq.
+- L'application déployée est publique : tout visiteur consomme le quota gratuit Gemini et Groq.
+- Application en ligne : au tout premier essai (application qui venait de démarrer), « J'accepte » n'a rien écrit dans le `localStorage`. Non reproduit ensuite (deux essais réussis). Recharger la page et accepter de nouveau suffit.
+- Streamlit Community Cloud endort l'application après une période sans visite : le premier visiteur doit la réveiller (environ une minute). Les données des navigateurs ne sont pas touchées.
 
 ## Prochaine action
-- Committer le travail de l'Étape 6 (message proposé en fin de session).
-- Déploiement avec l'utilisateur : créer un dépôt GitHub et y pousser `main` ; sur share.streamlit.io, « Create app » avec `app.py`, Python 3.13, URL `agent-culinaire`, et les clés dans les *secrets* (format TOML, une clé par ligne, mêmes noms que `.env`).
-- Puis vérifier sur l'URL déployée : clés bien lues (`llm.py` utilise `os.getenv` ; les secrets de premier niveau doivent être exposés comme variables d'environnement), `localStorage` (consentement, rechargement), et les scénarios CA1 à CA5. Cocher alors la dernière case de l'Étape 6 et la valider.
+- Committer la mise à jour de progression.md et projet.md (le `git push` redéploie l'application automatiquement).
+- MVP terminé. Fonctionnalités secondaires dans l'ordre de projet.md, section 8 : d'abord le suivi nutritionnel (EF12, CIQUAL). Proposer le plan avant d'écrire quoi que ce soit. Option à discuter avant : travailler le temps de réponse (critère « Qualité » non atteint).
